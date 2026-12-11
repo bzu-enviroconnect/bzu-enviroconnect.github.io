@@ -41,6 +41,18 @@ Setup takes about 20 minutes.
    Share this link in WhatsApp groups and on LinkedIn.
 5. Optional: put this address in `SITE_URL` in index.html. The **Scan to join** QR code is made automatically from the site's own address, and **Download QR (PNG)** saves a print-ready copy (880×880 px) with the alumni monogram in the centre.
 
+## Checks that help you spot fake or duplicate registrations
+
+- **Session order:** the form will not accept impossible combinations, such as a BS session that ends after the MS/M.Phil. session starts, or an MS that ends after PhD admission. The graduate is asked to re-select the session. The script checks this again.
+- **Who can confirm you? (optional):** the graduate can name a classmate or teacher and their registered email. The admin panel shows a badge: *Vouched by approved member (same session)*, *(different session)*, or *Referee is not an approved member*.
+- **Duplicate warning:** the admin panel flags entries that share an email or roll number with another entry.
+
+## Voices of our Alumni (messages)
+
+- Approved members can share a message on the website (section **Voices**) using their registered email plus one of their sessions. Messages are saved in the **Messages** tab of the Sheet as *waiting* (Status = No).
+- In the admin panel, switch to **Messages** to **Publish**, **Hide**, or mark them as **Spam**. Only published messages appear on the website.
+- A message written in the registration form stays private unless you click **Feature message publicly** on an approved registration.
+
 ## Approving entries (admin only)
 
 New registrations are **not emailed**. Every registration arrives as **provisional** and is not shown publicly until it is approved.

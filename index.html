@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BZU EnviroConnect | Alumni Network of the Department of Environmental Sciences, Bahauddin Zakariya University, Multan</title>
-<meta name="claude:search" content="Alumni network website for graduates of an environmental sciences department, with a registration form, a session-wise alumni directory, and contact details with a QR code. Light ivory page with indigo, emerald and gold accents and three circular monograms. Also known as an alumni portal or graduate registry.">
+<meta name="claude:search" content="Alumni network website for graduates of an environmental sciences department, with a registration form, a session-wise alumni directory, approved alumni messages, an admin approval panel, and contact details with a QR code. Light ivory page with indigo, emerald and gold accents and three circular monograms. Also known as an alumni portal or graduate registry.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -190,6 +190,24 @@
   .btn{letter-spacing:.01em}
   .card{transition:transform .2s,box-shadow .2s}
   .card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(45,42,134,.08)}
+  /* Voices */
+  .voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:22px}
+  .voice{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:20px;position:relative}
+  .voice::before{content:"\201C";position:absolute;top:2px;right:16px;font-family:var(--serif);font-size:64px;line-height:1;color:var(--green-light)}
+  .voice p{margin:0 0 14px;font-size:15.5px;position:relative}
+  .voice .who{display:flex;gap:10px;align-items:center}
+  .voice .who .av{width:44px;height:44px;font-size:15px;grid-row:auto;flex:none}
+  .voice .who b{display:block;color:var(--navy);font-size:15px}
+  .voice .who span{font-size:13px;color:var(--muted)}
+  details.share{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:0}
+  details.share summary{cursor:pointer;padding:16px 20px;font-weight:600;color:var(--navy)}
+  details.share form{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+  .deg-err{display:none;margin-top:10px;padding:10px 14px;border-radius:10px;background:#fdecea;border:1px solid #f5b5ae;color:#7f1d1d;font-size:14.5px}
+  .deg-err.on{display:block}
+  .deg.deg.bad,.deg.bad:has(input:checked){border-color:#e57373;background:#fff5f4}
+  .flag{display:inline-block;font-size:12.5px;border-radius:8px;padding:3px 10px;margin:6px 6px 0 0}
+  .flag.good{background:#e3f4ec;color:#0c6446} .flag.mid{background:#eef0ff;color:#2d2a86} .flag.warn{background:#fdecea;color:#8a1c1c}
+  .adm-switch{display:flex;gap:8px;margin-bottom:14px}
   /* Admin panel */
   #admin{display:none;background:#fff;border-top:4px solid var(--navy)}
   body.admin-mode #admin{display:block}
@@ -227,6 +245,7 @@
       <a href="#about">About</a>
       <a href="#register">Register</a>
       <a href="#directory">Directory</a>
+      <a href="#voices">Voices</a>
       <a href="#involved">Get involved</a>
       <a href="#contact">Contact</a>
     </div>
@@ -327,10 +346,16 @@
           <div class="deg"><label class="check"><input type="checkbox" id="d_MS" data-prog="MS/MPhil"><span><b>MS / M.Phil.</b> Environmental Sciences</span></label><select id="s_MS" aria-label="MS/M.Phil. session" disabled></select></div>
           <div class="deg"><label class="check"><input type="checkbox" id="d_PhD" data-prog="PhD"><span><b>PhD</b> Environmental Sciences <span class="opt">(completed or in progress)</span></span></label><select id="s_PhD" aria-label="PhD year of admission" disabled></select></div>
         </div>
+        <div class="deg-err" id="degErr" role="alert"></div>
         <div class="row" style="margin-top:16px">
           <div><label for="roll">Roll number(s) <span class="opt">(optional)</span></label><input type="text" id="roll" name="roll" maxlength="60"></div>
           <div><label for="supervisor">Research supervisor(s) <span class="opt">(optional)</span></label><input type="text" id="supervisor" name="supervisor" maxlength="120"></div>
         </div>
+        <div class="row" style="margin-top:14px">
+          <div><label for="voucher">Who can confirm you studied here? <span class="opt">(optional)</span></label><input type="text" id="voucher" name="voucher" maxlength="100" placeholder="Name of a classmate or teacher"></div>
+          <div><label for="voucher_email">Their registered email <span class="opt">(optional)</span></label><input type="email" id="voucher_email" name="voucher_email" maxlength="120" placeholder="If your classmate is already registered"></div>
+        </div>
+        <div class="hint">A classmate who is already an approved member helps the alumni office verify you faster.</div>
       </fieldset>
 
       <fieldset>
@@ -395,6 +420,28 @@
       <input type="search" class="search" id="search" placeholder="Search by name, organisation or city">
     </div>
     <div id="dirBody"><div class="empty">Loading directory…</div></div>
+  </div>
+</section>
+
+<section id="voices">
+  <div class="wrap">
+    <p class="kicker">Voices of our alumni</p>
+    <h2>In their own words</h2>
+    <p class="sub">Messages and advice from approved members of BZU EnviroConnect for current students and fellow graduates. Every message is reviewed by the alumni office before it appears here.</p>
+    <div class="voices" id="voiceList"><div class="empty">Loading messages…</div></div>
+    <details class="share">
+      <summary>Already an approved member? Share a message</summary>
+      <form id="voiceForm" novalidate>
+        <div class="row">
+          <div><label for="v_email">Your registered email <span class="req">*</span></label><input type="email" id="v_email" maxlength="120" required></div>
+          <div><label for="v_session">One of your sessions <span class="req">*</span></label><select id="v_session" required></select></div>
+          <div class="full"><label for="v_msg">Your message <span class="req">*</span></label><textarea id="v_msg" maxlength="600" placeholder="Advice for students, a memory from the department, or what you are working on now"></textarea><div class="hint"><span id="v_count">0</span>/600 characters</div></div>
+        </div>
+        <div class="hp" aria-hidden="true"><input type="text" id="v_website" tabindex="-1" autocomplete="off"></div>
+        <div style="margin-top:16px"><button class="btn" type="submit" id="v_btn">Send for approval</button></div>
+        <div class="msg" id="v_out" role="status"></div>
+      </form>
+    </details>
   </div>
 </section>
 
@@ -464,7 +511,13 @@
     </div>
     <div id="admPanel" hidden>
       <div class="adm-bar">
-        <div class="tabs" id="admTabs"></div>
+        <div style="display:grid;gap:10px">
+          <div class="adm-switch" id="admSwitch">
+            <button class="btn small" type="button" data-v="reg">Registrations</button>
+            <button class="btn small outline" type="button" data-v="msg">Messages</button>
+          </div>
+          <div class="tabs" id="admTabs"></div>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <input type="search" class="search" id="admSearch" placeholder="Search name, email, session…" style="min-width:220px">
           <button class="btn small outline" type="button" id="admRefresh">Refresh</button>
@@ -2909,7 +2962,30 @@ resetDegrees();
 DEGS.forEach(([, cb, sel]) => $(cb).addEventListener("change", (e) => {
   $(sel).disabled = !e.target.checked;
   if (e.target.checked) $(sel).focus(); else $(sel).value = "";
+  checkChrono();
 }));
+DEGS.forEach(([, , sel]) => $(sel).addEventListener("change", checkChrono));
+
+// Degrees must follow each other in time: BS -> MS/M.Phil. -> PhD
+function span(v) {
+  let m = String(v || "").match(/^(\d{4})-(\d{2})$/);
+  if (m) { const a = +m[1]; let b = Math.floor(a / 100) * 100 + +m[2]; if (b < a) b += 100; return [a, b]; }
+  m = String(v || "").match(/^Admitted (\d{4})$/);
+  return m ? [+m[1], +m[1]] : null;
+}
+function checkChrono() {
+  const val = (cb, sel) => ($(cb).checked ? $(sel).value : "");
+  const bs = val("d_BS", "s_BS"), ms = val("d_MS", "s_MS"), phd = val("d_PhD", "s_PhD");
+  const B = span(bs), M = span(ms), P = span(phd);
+  let text = "", bad = "";
+  if (B && M && B[1] > M[0]) { text = "Your BS session (" + bs + ") ends after your MS/M.Phil. session (" + ms + ") begins. That is not possible: please re-select the correct BS or MS/M.Phil. session."; bad = "s_BS"; }
+  else if (M && P && M[1] > P[0]) { text = "Your MS/M.Phil. session (" + ms + ") ends after your PhD admission (" + phd.replace("Admitted ", "") + "). Please re-select the correct MS/M.Phil. session or PhD admission year."; bad = "s_MS"; }
+  else if (B && P && B[1] > P[0]) { text = "Your BS session (" + bs + ") ends after your PhD admission (" + phd.replace("Admitted ", "") + "). Please re-select the correct BS session or PhD admission year."; bad = "s_BS"; }
+  $("degErr").textContent = text; $("degErr").classList.toggle("on", !!text);
+  document.querySelectorAll(".deg").forEach((d) => d.classList.remove("bad"));
+  if (bad) $(bad).closest(".deg").classList.add("bad");
+  return bad;
+}
 
 // ---------- Optional photo (resized in the browser) ----------
 let PHOTO = "";
@@ -2964,11 +3040,13 @@ $("regForm").addEventListener("submit", async (e) => {
   for (const [prog, , sel] of picked) {
     if (!$(sel).value) { showMsg("err", "Please choose the session for " + PROGRAMMES[prog].label + "."); $(sel).focus(); return; }
   }
+  const chronoBad = checkChrono();
+  if (chronoBad) { showMsg("err", "Please correct the order of your degree sessions (see the note under Your degree(s))."); $(chronoBad).focus(); return; }
   if (!f.consent.checked) { showMsg("err", "Please tick the consent box to register."); return; }
   if (!CONFIG.SCRIPT_URL) { showMsg("err", "Registration is not active yet. Please try again later."); return; }
 
   const data = new URLSearchParams();
-  ["name","gender","email","phone","city","country","roll","supervisor","jobtitle","org","sector","linkedin","message","website"]
+  ["name","gender","email","phone","city","country","roll","supervisor","voucher","voucher_email","jobtitle","org","sector","linkedin","message","website"]
     .forEach((k) => data.append(k, (f[k].value || "").trim()));
   DEGS.forEach(([, cb, sel, key]) => data.append(key, $(cb).checked ? $(sel).value : ""));
   data.append("photo", PHOTO);
@@ -2984,7 +3062,7 @@ $("regForm").addEventListener("submit", async (e) => {
     const out = await res.json();
     if (!out.ok) throw new Error(out.error || "failed");
     f.reset();
-    resetDegrees(); resetPhoto();
+    resetDegrees(); resetPhoto(); checkChrono();
     showMsg("ok", "Thank you! Your registration has been received. Your entry is now provisional. It will appear in the alumni directory after approval by the department's alumni office.");
   } catch (err) {
     showMsg("err", "Sorry, something went wrong while submitting. Please check your internet connection and try again.");
@@ -3142,10 +3220,67 @@ async function loadDirectory() {
 }
 loadDirectory();
 
+// ---------- Voices of our alumni ----------
+{
+  const vs = $("v_session");
+  vs.add(new Option("Select the session you registered with", ""));
+  DEGS.forEach(([prog]) => sessionsFor(prog).filter((x) => !/^Other/.test(x)).forEach((x) => vs.add(new Option(PROGRAMMES[prog].label + " " + x, PROGRAMMES[prog].label + " " + x))));
+  $("v_msg").addEventListener("input", () => { $("v_count").textContent = $("v_msg").value.length; });
+  const out = (type, text) => { $("v_out").className = "msg " + type; $("v_out").textContent = text; };
+
+  async function loadVoices() {
+    const list = $("voiceList");
+    if (!CONFIG.SCRIPT_URL) { list.innerHTML = ""; list.appendChild(el("div", "empty", "Messages from our alumni will appear here.")); return; }
+    try {
+      const res = await (await fetch(CONFIG.SCRIPT_URL + "?action=voices")).json();
+      list.innerHTML = "";
+      const v = res.voices || [];
+      if (!v.length) { list.appendChild(el("div", "empty", "No messages yet. Approved members can be the first to share one below.")); return; }
+      v.forEach((m) => {
+        const c = el("div", "voice");
+        c.appendChild(el("p", null, m.message));
+        const who = el("div", "who");
+        const av = el("div", "av " + ["", "g", "o"][m.name.length % 3], initials(m.name));
+        if (m.hasPhoto) av.dataset.pid = m.id;
+        who.appendChild(av);
+        const t = el("div"); t.appendChild(el("b", null, m.name));
+        t.appendChild(el("span", null, [(m.sessions || []).join(" · "), m.position].filter(Boolean).join(" — ")));
+        who.appendChild(t); c.appendChild(who); list.appendChild(c);
+      });
+      loadPhotos(list);
+    } catch (e) { list.innerHTML = ""; list.appendChild(el("div", "empty", "Messages could not be loaded right now.")); }
+  }
+
+  $("voiceForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("v_email").value.trim(), sess = vs.value, msg = $("v_msg").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { out("err", "Please enter the email you registered with."); $("v_email").focus(); return; }
+    if (!sess) { out("err", "Please choose one of your sessions."); vs.focus(); return; }
+    if (msg.length < 10) { out("err", "Please write a slightly longer message (at least 10 characters)."); $("v_msg").focus(); return; }
+    if (!CONFIG.SCRIPT_URL) { out("err", "Messages are not open yet."); return; }
+    const btn = $("v_btn"); btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      const body = new URLSearchParams({ action: "voice", email, session: sess, message: msg, website: $("v_website").value });
+      const res = await (await fetch(CONFIG.SCRIPT_URL, { method: "POST", body })).json();
+      if (res.ok) { $("voiceForm").reset(); $("v_count").textContent = "0"; out("ok", "Thank you! Your message has been sent to the alumni office and will appear here once approved."); }
+      else if (res.error === "notmember") out("err", "We could not find an approved member with that email and session. Please use the details you registered with, or wait until your registration is approved.");
+      else if (res.error === "toomany") out("err", "You already have messages waiting for approval. Please wait until they are reviewed.");
+      else out("err", "Sorry, the message could not be sent. Please try again.");
+    } catch (err) { out("err", "Sorry, something went wrong. Please check your connection and try again."); }
+    finally { btn.disabled = false; btn.textContent = "Send for approval"; }
+  });
+  loadVoices();
+}
+
 // ---------- Admin panel (#admin) ----------
 {
   const STATUS = { No: "Provisional", Yes: "Approved", Spam: "Spam" };
-  let adminKey = "", adminRows = [], adminTab = "No";
+  let adminKey = "", adminRows = [], adminTab = "No", adminMsgs = [], adminView = "reg";
+  document.querySelectorAll("#admSwitch button").forEach((b) => b.addEventListener("click", () => {
+    adminView = b.dataset.v; adminTab = "No";
+    document.querySelectorAll("#admSwitch button").forEach((x) => x.className = "btn small" + (x === b ? "" : " outline"));
+    renderAdmin();
+  }));
   try { adminKey = sessionStorage.getItem("ec_admin") || ""; } catch (e) {}
 
   function adminMsg(type, text) { const m = $("admMsg"); m.className = "msg " + type; m.textContent = text; }
@@ -3179,13 +3314,51 @@ loadDirectory();
     try {
       const out = await adminCall({ action: "admin_list" });
       if (!out.ok) { signedOut(authText(out.auth)); return; }
-      adminRows = out.rows || [];
+      adminRows = out.rows || []; adminMsgs = out.messages || [];
       $("admLogin").hidden = true; $("admPanel").hidden = false;
       renderAdmin();
     } catch (e) { $("admList").innerHTML = ""; $("admList").appendChild(el("div", "empty", "Could not reach the database. Check your connection and press Refresh.")); }
   }
 
+  function renderMessages() {
+    const tabs = $("admTabs"); tabs.innerHTML = "";
+    const LBL = { No: "Waiting", Yes: "Published", Spam: "Spam" };
+    ["No", "Yes", "Spam", "All"].forEach((k) => {
+      const n = k === "All" ? adminMsgs.length : adminMsgs.filter((m) => m.status === k).length;
+      const b = el("button", "tab", (k === "All" ? "All" : LBL[k]) + " ");
+      b.type = "button"; b.setAttribute("aria-selected", k === adminTab ? "true" : "false");
+      b.appendChild(el("span", "c", "(" + n + ")"));
+      b.addEventListener("click", () => { adminTab = k; renderAdmin(); });
+      tabs.appendChild(b);
+    });
+    const q = $("admSearch").value.trim().toLowerCase();
+    const list = $("admList"); list.innerHTML = "";
+    const rows = adminMsgs.filter((m) => adminTab === "All" || m.status === adminTab).filter((m) => !q || Object.values(m).join(" ").toLowerCase().includes(q));
+    if (!rows.length) { list.appendChild(el("div", "empty", adminTab === "No" ? "No messages waiting for approval." : "Nothing here.")); return; }
+    rows.forEach((m) => {
+      const card = el("div", "adm-item st-" + m.status);
+      const h = el("h4", null, m.name); h.appendChild(el("span", "badge st-" + m.status, LBL[m.status] || m.status)); card.appendChild(h);
+      card.appendChild(el("div", "adm-when", m.when + " · " + m.email + (m.source === "Registration" ? " · from registration form" : "")));
+      const p = el("p", null, m.message); p.style.margin = "10px 0 12px"; card.appendChild(p);
+      const act = el("div", "adm-actions");
+      const mk = (label, cls, status) => {
+        const b = el("button", "btn small " + cls, label); b.type = "button";
+        b.addEventListener("click", async () => {
+          b.disabled = true; b.textContent = "Saving…";
+          try { const o = await adminCall({ action: "admin_msg_set", id: m.id, status }); if (!o.ok) { if (o.auth) { signedOut(authText(o.auth)); return; } throw 0; } m.status = status; renderAdmin(); }
+          catch (e) { b.disabled = false; b.textContent = "Failed – try again"; }
+        });
+        return b;
+      };
+      if (m.status !== "Yes") act.appendChild(mk("Publish", "", "Yes"));
+      if (m.status !== "No") act.appendChild(mk(m.status === "Yes" ? "Hide from website" : "Back to waiting", "outline", "No"));
+      if (m.status !== "Spam") act.appendChild(mk("Mark as spam", "grey", "Spam"));
+      card.appendChild(act); list.appendChild(card);
+    });
+  }
+
   function renderAdmin() {
+    if (adminView === "msg") { renderMessages(); return; }
     const tabs = $("admTabs"); tabs.innerHTML = "";
     ["No", "Yes", "Spam", "All"].forEach((k) => {
       const n = k === "All" ? adminRows.length : adminRows.filter((r) => r.Approved === k).length;
@@ -3214,11 +3387,17 @@ loadDirectory();
       h.appendChild(el("span", "badge st-" + r.Approved, STATUS[r.Approved] || r.Approved));
       card.appendChild(h);
       card.appendChild(el("div", "adm-when", "Registered " + r.Timestamp));
+      const flags = el("div");
+      if (r.vouch === "same") flags.appendChild(el("span", "flag good", "✓ Vouched by approved member " + r.vouchName + " (same session)"));
+      else if (r.vouch === "member") flags.appendChild(el("span", "flag mid", "Vouched by approved member " + r.vouchName + " (different session)"));
+      else if (r.vouch === "notfound") flags.appendChild(el("span", "flag warn", "Referee \"" + (r["Vouched By"] || r["Voucher Email"]) + "\" is not an approved member"));
+      if (r.dups && r.dups.length) flags.appendChild(el("span", "flag warn", "⚠ Possible duplicate: same email or roll no. as " + r.dups.join(", ")));
+      if (flags.childNodes.length) card.appendChild(flags);
       const meta = el("div", "adm-meta");
       const degrees = [r["BS Session"] && "BS " + r["BS Session"], r["MS/M.Phil. Session"] && "MS/M.Phil. " + r["MS/M.Phil. Session"], r["PhD Admission"] && "PhD " + r["PhD Admission"]].filter(Boolean).join(" · ");
       [["Degrees", degrees], ["Roll no.", r["Roll No"]], ["Supervisor", r.Supervisor], ["Email", r.Email], ["Phone", r.Phone],
        ["Position", [r["Job Title"], r.Organisation].filter(Boolean).join(", ")], ["Sector", r.Sector], ["Location", [r.City, r.Country].filter(Boolean).join(", ")],
-       ["Wants to help with", r.Involvement], ["Message", r.Message], ["Show in directory", r["Show in Directory"]], ["Photo", r.hasPhoto ? (r["Show Photo"] === "Yes" ? "Uploaded, may be shown publicly" : "Uploaded, not to be shown publicly") : ""]].forEach(([k, v]) => {
+       ["Wants to help with", r.Involvement], ["Message", r.Message], ["Referee", [r["Vouched By"], r["Voucher Email"]].filter(Boolean).join(", ")], ["Show in directory", r["Show in Directory"]], ["Photo", r.hasPhoto ? (r["Show Photo"] === "Yes" ? "Uploaded, may be shown publicly" : "Uploaded, not to be shown publicly") : ""]].forEach(([k, v]) => {
         if (!v) return; const d = el("div"); d.appendChild(el("b", null, k + ": ")); d.appendChild(document.createTextNode(v)); meta.appendChild(d);
       });
       card.appendChild(meta);
@@ -3238,6 +3417,15 @@ loadDirectory();
       if (r.Approved !== "Yes") act.appendChild(mk("Approve (make public)", "", "Yes"));
       if (r.Approved !== "No") act.appendChild(mk(r.Approved === "Yes" ? "Remove from directory" : "Back to provisional", "outline", "No"));
       if (r.Approved !== "Spam") act.appendChild(mk("Mark as spam", "grey", "Spam"));
+      if (r.Message && r.Approved === "Yes" && !r._featured) {
+        const fb = el("button", "btn small outline", "Feature message publicly"); fb.type = "button";
+        fb.addEventListener("click", async () => {
+          fb.disabled = true; fb.textContent = "Publishing…";
+          try { const o = await adminCall({ action: "admin_feature", id: r.id }); if (!o.ok) throw 0; r._featured = true; fb.textContent = "Published in Voices"; loadAdmin(); }
+          catch (e) { fb.disabled = false; fb.textContent = "Failed – try again"; }
+        });
+        act.appendChild(fb);
+      }
       if (r.hasPhoto) {
         const rb = el("button", "btn small outline", "Remove photo"); rb.type = "button";
         rb.addEventListener("click", async () => {
@@ -3262,7 +3450,7 @@ loadDirectory();
       if (!out.ok) { signedOut(authText(out.auth)); return; }
       try { sessionStorage.setItem("ec_admin", adminKey); } catch (e2) {}
       $("admMsg").className = "msg";
-      adminRows = out.rows || []; $("admLogin").hidden = true; $("admPanel").hidden = false; adminTab = "No"; renderAdmin();
+      adminRows = out.rows || []; adminMsgs = out.messages || []; $("admLogin").hidden = true; $("admPanel").hidden = false; adminTab = "No"; renderAdmin();
     } catch (err) { signedOut("Could not reach the database. Please try again."); }
   });
   $("admRefresh").addEventListener("click", loadAdmin);

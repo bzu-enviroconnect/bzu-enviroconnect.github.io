@@ -16,7 +16,7 @@ const HEADERS = [
   'Timestamp', 'Full Name', 'Gender', 'Email', 'Phone', 'City', 'Country',
   'BS Session', 'MS/M.Phil. Session', 'PhD Admission', 'Roll No', 'Supervisor',
   'Job Title', 'Organisation', 'Sector', 'LinkedIn',
-  'Involvement', 'Message', 'Show in Directory', 'Consent', 'Approved'
+  'Involvement', 'Message', 'Show in Directory', 'Consent', 'Photo', 'Show Photo', 'Approved'
 ];
 
 /** Run once from the editor to create the sheet, headers and the Approved dropdown. */
@@ -29,6 +29,7 @@ function setup() {
   sh.setFrozenRows(1);
   sh.getRange('E:E').setNumberFormat('@');   // phone numbers keep their leading 0
   sh.getRange('H:J').setNumberFormat('@');   // sessions stay as text (e.g. 2010-14)
+  sh.getRange(2, 1, sh.getMaxRows() - 1, sh.getMaxColumns()).clearDataValidations();
   const rule = SpreadsheetApp.newDataValidation().requireValueInList(['Yes', 'No', 'Spam'], true).build();
   sh.getRange(2, HEADERS.length, sh.getMaxRows() - 1, 1).setDataValidation(rule);
 
@@ -105,7 +106,7 @@ function json_(obj) {
 /** Registration form submissions */
 function doPost(e) {
   const p = (e && e.parameter) || {};
-  if (p.action === 'admin_list' || p.action === 'admin_set') return admin_(p);
+  if (String(p.action || '').indexOf('admin_') === 0) return admin_(p);
   if (p.website) return json_({ ok: true });                       // spam bot (honeypot)
   const required = ['name', 'email', 'city', 'country', 'sector'];
   for (const k of required) if (!String(p[k] || '').trim()) return json_({ ok: false, error: 'Missing ' + k });
@@ -114,6 +115,10 @@ function doPost(e) {
   if (!p.bs && !p.ms && !p.phd) return json_({ ok: false, error: 'No degree selected' });
   if (!okSession(p.bs, /^\d{4}-\d{2}$/) || !okSession(p.ms, /^\d{4}-\d{2}$/) || !okSession(p.phd, /^Admitted \d{4}$/))
     return json_({ ok: false, error: 'Bad session' });
+
+  // Optional photo: a small JPEG made by the website (about 300x300 px)
+  const ph = String(p.photo || '');
+  const photo = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(ph) && ph.length < 48000 ? ph : '';
 
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -127,6 +132,7 @@ function doPost(e) {
       clean_(p.jobtitle, 100), clean_(p.org, 120), clean_(p.sector, 60), clean_(p.linkedin, 200),
       clean_(p.engage, 400), clean_(p.message, 600),
       p.directory === 'Yes' ? 'Yes' : 'No', 'Yes',
+      photo, photo && p.photo_show === 'Yes' ? 'Yes' : 'No',
       AUTO_APPROVE ? 'Yes' : 'No'
     ]);
   } finally {
@@ -136,19 +142,32 @@ function doPost(e) {
   return json_({ ok: true });
 }
 
-/** Public directory: only verified entries that agreed to be listed; no email/phone ever. */
+/** Public directory: only approved entries that agreed to be listed; never email/phone. */
 function doGet(e) {
+  const p = (e && e.parameter) || {};
   const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
   const values = sh.getDataRange().getValues();
   const h = values.shift();
   const col = (name) => h.indexOf(name);
+  const pubId = (r) => String(r[0] instanceof Date ? r[0].getTime() : r[0]);
+  const listed = (r) => r[col('Approved')] === 'Yes' && r[col('Show in Directory')] === 'Yes';
+  const photoOk = (r) => listed(r) && r[col('Show Photo')] === 'Yes' && String(r[col('Photo')] || '').indexOf('data:image/jpeg;base64,') === 0;
+
+  if (p.action === 'photos') {   // photos are fetched separately, a session at a time
+    const want = String(p.ids || '').split(',').slice(0, 60);
+    const photos = {};
+    values.forEach((r) => { const id = pubId(r); if (want.indexOf(id) >= 0 && photoOk(r)) photos[id] = String(r[col('Photo')]); });
+    return json_({ ok: true, photos: photos });
+  }
+
   const alumni = [];
   let total = 0;
   values.forEach((r) => {
-    if (r[col('Approved')] === 'Spam') return;
+    if (!r[col('Full Name')] || r[col('Approved')] === 'Spam') return;
     total++;
-    if (r[col('Approved')] !== 'Yes' || r[col('Show in Directory')] !== 'Yes') return;
+    if (!listed(r)) return;
     alumni.push({
+      id: pubId(r),
       name: String(r[col('Full Name')]),
       bs: String(r[col('BS Session')] || ''),
       ms: String(r[col('MS/M.Phil. Session')] || ''),
@@ -158,7 +177,8 @@ function doGet(e) {
       sector: String(r[col('Sector')]),
       city: String(r[col('City')]),
       country: String(r[col('Country')]),
-      linkedin: String(r[col('LinkedIn')])
+      linkedin: String(r[col('LinkedIn')]),
+      hasPhoto: photoOk(r)
     });
   });
   return json_({ ok: true, total: total, alumni: alumni });
@@ -205,6 +225,19 @@ function admin_(p) {
   const col = (name) => h.indexOf(name);
   const idOf = (r) => (r[0] instanceof Date ? r[0].getTime() : String(r[0])) + '|' + r[col('Email')];
 
+  if (p.action === 'admin_photo' || p.action === 'admin_photo_remove') {
+    for (let i = 1; i < values.length; i++) {
+      if (idOf(values[i]) !== p.id) continue;
+      if (p.action === 'admin_photo_remove') {
+        sh.getRange(i + 1, col('Photo') + 1).setValue('');
+        sh.getRange(i + 1, col('Show Photo') + 1).setValue('No');
+        return json_({ ok: true });
+      }
+      return json_({ ok: true, photo: String(values[i][col('Photo')] || '') });
+    }
+    return json_({ ok: false, error: 'Not found' });
+  }
+
   if (p.action === 'admin_set') {
     if (['Yes', 'No', 'Spam'].indexOf(p.status) < 0) return json_({ ok: false, error: 'Bad status' });
     const ids = String(p.ids || '').split(',').filter(String);
@@ -220,7 +253,8 @@ function admin_(p) {
     const r = values[i];
     if (!r[col('Full Name')]) continue;
     const o = { id: idOf(r) };
-    h.forEach((name, k) => { o[name] = r[k] instanceof Date ? Utilities.formatDate(r[k], 'Asia/Karachi', 'dd MMM yyyy, HH:mm') : String(r[k]); });
+    h.forEach((name, k) => { if (name !== 'Photo') o[name] = r[k] instanceof Date ? Utilities.formatDate(r[k], 'Asia/Karachi', 'dd MMM yyyy, HH:mm') : String(r[k]); });
+    o.hasPhoto = String(r[col('Photo')] || '').indexOf('data:image/jpeg;base64,') === 0;
     rows.push(o);
   }
   return json_({ ok: true, rows: rows.reverse() });

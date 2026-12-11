@@ -119,6 +119,19 @@
   .deg:has(input:checked){border-color:var(--green);background:var(--green-light)}
   .deg select:disabled{opacity:.5}
   @media(max-width:640px){.deg{grid-template-columns:1fr}}
+  .photo-box{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px dashed #c9c3b3;border-radius:12px;padding:14px 16px;margin-top:16px}
+  .photo-prev{width:84px;height:84px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;flex:none;color:var(--muted);font-size:12px;text-align:center}
+  .photo-prev img{width:100%;height:100%;object-fit:cover}
+  .photo-box input[type=file]{font-size:14px;max-width:100%}
+  .person{display:grid;grid-template-columns:56px minmax(0,1fr);gap:0 12px;align-items:start}
+  .person > :not(.av){grid-column:2}
+  .person .tag{justify-self:start}
+  .av{grid-row:1 / span 6;width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-family:var(--serif);font-size:19px}
+  .av:nth-of-type(odd){background:var(--navy)}
+  .av.g{background:var(--green)} .av.o{background:var(--saffron-dark)}
+  .av img{width:100%;height:100%;object-fit:cover}
+  .adm-photo{float:right;width:96px;height:96px;border-radius:12px;overflow:hidden;background:#fff;border:1px solid var(--line);margin:0 0 8px 12px}
+  .adm-photo img{width:100%;height:100%;object-fit:cover}
   .person .also{font-size:12.5px;color:var(--navy);margin-top:6px}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
   .consent{background:var(--green-light);border-radius:10px;padding:14px 16px;display:grid;gap:10px}
@@ -294,6 +307,16 @@
           <div><label for="city">Current city <span class="req">*</span></label><input type="text" id="city" name="city" required maxlength="60" placeholder="e.g. Multan, Lahore, Riyadh"></div>
           <div><label for="country">Country <span class="req">*</span></label><input type="text" id="country" name="country" required maxlength="60" value="Pakistan"></div>
         </div>
+        <div class="photo-box">
+          <div class="photo-prev" id="photoPrev">No photo</div>
+          <div style="flex:1;min-width:220px">
+            <label for="photoIn">Your photo <span class="opt">(optional)</span></label>
+            <input type="file" id="photoIn" accept="image/*">
+            <div class="hint">A clear, passport-style photo works best. It is resized to a small picture before upload.</div>
+            <label class="check" style="margin-top:10px"><input type="checkbox" id="photoShow" disabled><span>Show my photo in the public alumni directory <span class="opt">(optional)</span></span></label>
+            <button type="button" class="btn small outline" id="photoClear" hidden style="margin-top:8px">Remove photo</button>
+          </div>
+        </div>
       </fieldset>
 
       <fieldset>
@@ -353,7 +376,7 @@
       <div class="hp" aria-hidden="true"><label for="website">Website</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
 
       <div class="consent">
-        <label class="check"><input type="checkbox" id="directory" name="directory" value="Yes" checked>Show my name, session, position, organisation and city in the public alumni directory. (Email and phone are never shown.)</label>
+        <label class="check"><input type="checkbox" id="dirShow" name="directory" value="Yes" checked>Show my name, session, position, organisation and city in the public alumni directory. (Email and phone are never shown.)</label>
         <label class="check"><input type="checkbox" id="consent" name="consent" value="Yes" required><span>I agree that the Department of Environmental Sciences, BZU may store my information and contact me about alumni activities. <span class="req">*</span></span></label>
       </div>
 
@@ -2888,6 +2911,35 @@ DEGS.forEach(([, cb, sel]) => $(cb).addEventListener("change", (e) => {
   if (e.target.checked) $(sel).focus(); else $(sel).value = "";
 }));
 
+// ---------- Optional photo (resized in the browser) ----------
+let PHOTO = "";
+function resetPhoto() {
+  PHOTO = ""; $("photoIn").value = ""; $("photoPrev").innerHTML = ""; $("photoPrev").textContent = "No photo";
+  $("photoShow").checked = false; $("photoShow").disabled = true; $("photoClear").hidden = true;
+}
+$("photoIn").addEventListener("change", () => {
+  const f = $("photoIn").files[0];
+  if (!f) { resetPhoto(); return; }
+  if (!/^image\//.test(f.type)) { resetPhoto(); showMsg("err", "Please choose an image file for your photo."); return; }
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => {
+    const S = 300, side = Math.min(img.naturalWidth, img.naturalHeight);
+    const c = document.createElement("canvas"); c.width = S; c.height = S;
+    c.getContext("2d").drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, S, S);
+    URL.revokeObjectURL(url);
+    let q = 0.82, out = c.toDataURL("image/jpeg", q);
+    while (out.length > 45000 && q > 0.4) { q -= 0.1; out = c.toDataURL("image/jpeg", q); }
+    PHOTO = out;
+    const pi = new Image(); pi.src = out; pi.alt = "Your photo";
+    $("photoPrev").innerHTML = ""; $("photoPrev").appendChild(pi);
+    $("photoShow").disabled = false; $("photoClear").hidden = false;
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); resetPhoto(); showMsg("err", "Sorry, that photo could not be read. Please try a JPG or PNG."); };
+  img.src = url;
+});
+$("photoClear").addEventListener("click", resetPhoto);
+
 // ---------- Registration ----------
 if (!CONFIG.SCRIPT_URL) $("setupNote").hidden = false;
 
@@ -2919,6 +2971,8 @@ $("regForm").addEventListener("submit", async (e) => {
   ["name","gender","email","phone","city","country","roll","supervisor","jobtitle","org","sector","linkedin","message","website"]
     .forEach((k) => data.append(k, (f[k].value || "").trim()));
   DEGS.forEach(([, cb, sel, key]) => data.append(key, $(cb).checked ? $(sel).value : ""));
+  data.append("photo", PHOTO);
+  data.append("photo_show", PHOTO && $("photoShow").checked ? "Yes" : "No");
   data.append("engage", [...f.querySelectorAll('input[name="engage"]:checked')].map((c) => c.value).join("; "));
   data.append("directory", f.directory.checked ? "Yes" : "No");
   data.append("consent", "Yes");
@@ -2930,7 +2984,7 @@ $("regForm").addEventListener("submit", async (e) => {
     const out = await res.json();
     if (!out.ok) throw new Error(out.error || "failed");
     f.reset();
-    resetDegrees();
+    resetDegrees(); resetPhoto();
     showMsg("ok", "Thank you! Your registration has been received. Your entry is now provisional. It will appear in the alumni directory after approval by the department's alumni office.");
   } catch (err) {
     showMsg("err", "Sorry, something went wrong while submitting. Please check your internet connection and try again.");
@@ -2997,6 +3051,9 @@ function renderDirectory() {
     const wrap = el("div", "people");
     groups[s].sort((a, b) => a.name.localeCompare(b.name)).forEach((a) => {
       const p = el("div", "person");
+      const av = el("div", "av " + ["", "g", "o"][a.name.length % 3], initials(a.name));
+      if (a.hasPhoto) { av.dataset.pid = a.id; if (PHOTOS[a.id]) setAvatar(av, PHOTOS[a.id]); }
+      p.appendChild(av);
       p.appendChild(el("div", "nm", a.name));
       const role = [a.jobtitle, a.org].filter(Boolean).join(", ");
       if (role) p.appendChild(el("div", "meta", role));
@@ -3013,7 +3070,31 @@ function renderDirectory() {
     });
     d.appendChild(wrap);
     body.appendChild(d);
+    if (d.open) loadPhotos(d);
+    d.addEventListener("toggle", () => { if (d.open) loadPhotos(d); });
   });
+}
+
+const PHOTOS = {};
+function initials(name) {
+  const w = String(name).replace(/^(dr|mr|ms|mrs|engr|prof)\.?\s+/i, "").split(/\s+/).filter(Boolean);
+  return ((w[0] || "?")[0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase();
+}
+function setAvatar(av, src) {
+  if (!/^data:image\/jpeg;base64,/.test(src)) return;
+  const im = new Image(); im.src = src; im.alt = ""; av.textContent = ""; av.appendChild(im);
+}
+async function loadPhotos(scope) {
+  const avs = [...scope.querySelectorAll(".av[data-pid]")].filter((x) => !x.querySelector("img"));
+  const need = [...new Set(avs.map((x) => x.dataset.pid))].filter((id) => !(id in PHOTOS));
+  avs.forEach((x) => { if (PHOTOS[x.dataset.pid]) setAvatar(x, PHOTOS[x.dataset.pid]); });
+  if (!need.length || !CONFIG.SCRIPT_URL) return;
+  need.forEach((id) => (PHOTOS[id] = ""));
+  try {
+    const out = await (await fetch(CONFIG.SCRIPT_URL + "?action=photos&ids=" + encodeURIComponent(need.join(",")))).json();
+    Object.entries(out.photos || {}).forEach(([id, src]) => (PHOTOS[id] = src));
+    document.querySelectorAll(".av[data-pid]").forEach((x) => { if (PHOTOS[x.dataset.pid] && !x.querySelector("img")) setAvatar(x, PHOTOS[x.dataset.pid]); });
+  } catch (e) {}
 }
 
 function renderStats(stats) {
@@ -3121,6 +3202,14 @@ loadDirectory();
     if (!rows.length) { list.appendChild(el("div", "empty", adminTab === "No" ? "No registrations waiting for approval." : "Nothing here.")); return; }
     rows.forEach((r) => {
       const card = el("div", "adm-item st-" + r.Approved);
+      if (r.hasPhoto) {
+        const box = el("div", "adm-photo"); card.appendChild(box);
+        const show = (src) => { const im = new Image(); im.src = src; im.alt = "Photo of " + r["Full Name"]; box.appendChild(im); };
+        if (r._photo) show(r._photo);
+        else adminCall({ action: "admin_photo", id: r.id }).then((o) => {
+          if (o.ok && /^data:image\/jpeg;base64,/.test(o.photo)) { r._photo = o.photo; show(o.photo); }
+        }).catch(() => {});
+      }
       const h = el("h4", null, r["Full Name"]);
       h.appendChild(el("span", "badge st-" + r.Approved, STATUS[r.Approved] || r.Approved));
       card.appendChild(h);
@@ -3129,7 +3218,7 @@ loadDirectory();
       const degrees = [r["BS Session"] && "BS " + r["BS Session"], r["MS/M.Phil. Session"] && "MS/M.Phil. " + r["MS/M.Phil. Session"], r["PhD Admission"] && "PhD " + r["PhD Admission"]].filter(Boolean).join(" · ");
       [["Degrees", degrees], ["Roll no.", r["Roll No"]], ["Supervisor", r.Supervisor], ["Email", r.Email], ["Phone", r.Phone],
        ["Position", [r["Job Title"], r.Organisation].filter(Boolean).join(", ")], ["Sector", r.Sector], ["Location", [r.City, r.Country].filter(Boolean).join(", ")],
-       ["Wants to help with", r.Involvement], ["Message", r.Message], ["Show in directory", r["Show in Directory"]]].forEach(([k, v]) => {
+       ["Wants to help with", r.Involvement], ["Message", r.Message], ["Show in directory", r["Show in Directory"]], ["Photo", r.hasPhoto ? (r["Show Photo"] === "Yes" ? "Uploaded, may be shown publicly" : "Uploaded, not to be shown publicly") : ""]].forEach(([k, v]) => {
         if (!v) return; const d = el("div"); d.appendChild(el("b", null, k + ": ")); d.appendChild(document.createTextNode(v)); meta.appendChild(d);
       });
       card.appendChild(meta);
@@ -3149,6 +3238,15 @@ loadDirectory();
       if (r.Approved !== "Yes") act.appendChild(mk("Approve (make public)", "", "Yes"));
       if (r.Approved !== "No") act.appendChild(mk(r.Approved === "Yes" ? "Remove from directory" : "Back to provisional", "outline", "No"));
       if (r.Approved !== "Spam") act.appendChild(mk("Mark as spam", "grey", "Spam"));
+      if (r.hasPhoto) {
+        const rb = el("button", "btn small outline", "Remove photo"); rb.type = "button";
+        rb.addEventListener("click", async () => {
+          rb.disabled = true; rb.textContent = "Removing…";
+          try { const o = await adminCall({ action: "admin_photo_remove", id: r.id }); if (!o.ok) throw 0; r.hasPhoto = false; r["Show Photo"] = "No"; renderAdmin(); }
+          catch (e) { rb.disabled = false; rb.textContent = "Failed – try again"; }
+        });
+        act.appendChild(rb);
+      }
       card.appendChild(act);
       list.appendChild(card);
     });

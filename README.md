@@ -15,6 +15,7 @@ Setup takes about 20 minutes.
 - Database: Google Sheet **"BZU EnviroConnect Database"** (tab **Alumni**) in the drdawood@bzu.edu.pk Google Drive
 - Script: **"BZU EnviroConnect Backend"** (Sheet → Extensions → Apps Script), deployed as a web app with access set to *Anyone*
 - Graduates tick every degree they hold (BS, MS/M.Phil., PhD), each with its own session. The Sheet has one column per degree.
+- Optional photo: graduates may upload a photo, resized to about 300×300 px in the browser and stored in the **Photo** column. It appears publicly only if they also tick "Show my photo" (**Show Photo** = Yes) and the entry is approved. Admins can remove a photo from the admin panel.
 
 ## Part A: Google Sheet (the database)
 

@@ -1,0 +1,62 @@
+# BZU EnviroConnect: setup guide
+Department of Environmental Sciences, BZU Multan
+
+There are two parts:
+- **index.html**: the website, hosted free on GitHub Pages.
+- **Code.gs**: a small script inside a Google Sheet. It stores registrations and feeds the public directory.
+
+Setup takes about 20 minutes.
+
+---
+
+## Current setup (December 2026)
+
+- Live site: https://bzu-enviroconnect.github.io/
+- Database: Google Sheet **"BZU EnviroConnect Database"** (tab **Alumni**) in the drdawood@bzu.edu.pk Google Drive
+- Script: **"BZU EnviroConnect Backend"** (Sheet → Extensions → Apps Script), deployed as a web app with access set to *Anyone*
+- Graduates tick every degree they hold (BS, MS/M.Phil., PhD), each with its own session. The Sheet has one column per degree.
+
+## Part A: Google Sheet (the database)
+
+1. Go to sheets.google.com and create a blank sheet named **"BZU EnviroConnect Database"**. Use the department's or your own Gmail account.
+2. Open **Extensions → Apps Script**. Delete the sample code, paste all of **Code.gs**, and click **Save**.
+   - Optional: put your email in `NOTIFY_EMAIL` to get an email for each new registration.
+3. Choose **setup** in the function list at the top and click **Run**. Allow the permissions when asked (choose *Advanced → Go to project*). A tab named **Alumni** appears with headers and status colours. Reload the Sheet to see the **Alumni Admin** menu.
+4. Click **Deploy → New deployment**, then the gear icon → **Web app**:
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+   - Click **Deploy** and copy the **Web app URL** (it ends in `/exec`).
+
+## Part B: the website on GitHub Pages
+
+1. Open **index.html** in any text editor. In the `CONFIG` block near the bottom:
+   - `SCRIPT_URL`: paste the Web app URL from step A4.
+   - `PHD_FIRST_YEAR`: the first year of PhD admissions. It is set to 2015; change it if needed. BS sessions start at 2010-14 and MS/M.Phil. at 2015-17.
+   - `CONTACT_EMAIL` / `WHATSAPP`: already set to drdawood@bzu.edu.pk and 0333-5475212.
+2. On github.com, create a **public** repository, for example `bzu-enviroconnect.github.io` in the **bzu-enviroconnect** organisation, and upload **index.html**. The BZU and DES monograms are already built into the file, so nothing else is needed.
+3. Go to **Settings → Pages**. Under Source, choose *Deploy from a branch* → `main` → `/ (root)` → **Save**.
+4. After 1–2 minutes the site is live at
+   `https://bzu-enviroconnect.github.io/`
+   Share this link in WhatsApp groups and on LinkedIn.
+5. Optional: put this address in `SITE_URL` in index.html. The **Scan to join** QR code is made automatically from the site's own address, and **Download QR (PNG)** saves a print-ready copy (880×880 px) with the alumni monogram in the centre.
+
+## Approving entries (admin only)
+
+Every registration arrives as **provisional** (Approved = **No**, amber row) and is **not** shown on the website.
+
+1. Open the Sheet. An **Alumni Admin** menu appears at the top. Reload the page once if you don't see it.
+2. Choose **Alumni Admin → Show provisional entries only** to see what is waiting.
+3. Check that each person is a genuine graduate (name, session, roll number).
+4. Select their row(s) and choose **Alumni Admin → Approve selected rows**. The row turns green, and the person appears on the website within a minute.
+5. For junk entries, use **Mark selected rows as spam** (grey). To remove a person from the website, use **Set selected rows back to provisional**.
+
+The **Approved** column has a Yes / No / Spam dropdown if you prefer to change it by hand.
+
+Other notes:
+- Email and phone are never shown on the website. The directory shows only name, session, position, organisation, city and LinkedIn, and only for approved people who ticked "Show me in the directory".
+- To share the work, give a colleague edit access to the Sheet. Only people with edit access can approve entries.
+- For CDC reports, filter the **Involvement** column to find mentors, speakers and sponsors.
+
+## If you edit Code.gs later
+
+Go to **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. The URL stays the same.

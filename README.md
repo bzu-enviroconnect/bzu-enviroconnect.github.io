@@ -42,15 +42,17 @@ Setup takes about 20 minutes.
 
 ## Approving entries (admin only)
 
-Every registration arrives as **provisional** (Approved = **No**, amber row) and is **not** shown on the website.
+New registrations are **not emailed**. Every registration arrives as **provisional** and is not shown publicly until it is approved.
 
-1. Open the Sheet. An **Alumni Admin** menu appears at the top. Reload the page once if you don't see it.
-2. Choose **Alumni Admin → Show provisional entries only** to see what is waiting.
-3. Check that each person is a genuine graduate (name, session, roll number).
-4. Select their row(s) and choose **Alumni Admin → Approve selected rows**. The row turns green, and the person appears on the website within a minute.
-5. For junk entries, use **Mark selected rows as spam** (grey). To remove a person from the website, use **Set selected rows back to provisional**.
+**On the website (recommended):**
+1. Open **https://bzu-enviroconnect.github.io/#admin**. There is also an "Admin login" link in the footer.
+2. Enter the admin password. You set it once from the Sheet with **Alumni Admin → Set website admin password**, and can change it the same way at any time.
+3. The **Provisional** tab lists waiting registrations with full details, including email and phone. Click **Approve (make public)**, **Mark as spam**, or later **Remove from directory**.
+4. **Sign out** when you finish, especially on a shared computer.
 
-The **Approved** column has a Yes / No / Spam dropdown if you prefer to change it by hand.
+After 10 wrong password attempts the panel locks for 15 minutes.
+
+**In the Google Sheet (backup):** select row(s), then **Alumni Admin → Approve selected rows**.
 
 Other notes:
 - Email and phone are never shown on the website. The directory shows only name, session, position, organisation, city and LinkedIn, and only for approved people who ticked "Show me in the directory".

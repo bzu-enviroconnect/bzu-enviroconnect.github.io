@@ -177,6 +177,24 @@
   .btn{letter-spacing:.01em}
   .card{transition:transform .2s,box-shadow .2s}
   .card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(45,42,134,.08)}
+  /* Admin panel */
+  #admin{display:none;background:#fff;border-top:4px solid var(--navy)}
+  body.admin-mode #admin{display:block}
+  body.admin-mode > section:not(#admin), body.admin-mode header.hero{display:none}
+  .adm-login{max-width:420px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .adm-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .adm-list{display:grid;gap:12px}
+  .adm-item{border:1px solid var(--line);border-left:5px solid var(--saffron);border-radius:12px;padding:16px;background:var(--bg)}
+  .adm-item.st-Yes{border-left-color:var(--green)} .adm-item.st-Spam{border-left-color:#9aa0a6;opacity:.75}
+  .adm-item h4{margin:0 0 4px;font-size:17px;color:var(--navy);font-family:var(--serif)}
+  .adm-when{font-size:13px;color:var(--muted)}
+  .adm-meta{font-size:14px;color:var(--muted);display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px 16px;margin:8px 0 12px}
+  .adm-meta b{color:var(--ink);font-weight:600}
+  .adm-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .btn.grey{background:#6b7280} .btn.grey:hover{background:#4b5563}
+  .badge{display:inline-block;font-size:12px;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle;background:#fff4dc;color:#8a5a00}
+  .badge.st-Yes{background:#e3f4ec;color:#0c6446} .badge.st-Spam{background:#eee;color:#555}
+  .footer-admin{color:#cfd3ff;font-size:13px}
   /* Footer */
   footer{background:var(--navy-dark);color:#dfeee5;padding:40px 0;font-size:14px}
   footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
@@ -408,6 +426,33 @@
   </div>
 </section>
 
+<section id="admin" aria-label="Admin panel">
+  <div class="wrap">
+    <p class="kicker">Alumni office only</p>
+    <h2>Admin panel: review registrations</h2>
+    <p class="sub">New registrations stay <strong>provisional</strong> until you approve them here. Approved entries appear in the public directory within a minute.</p>
+    <div id="admLogin" class="adm-login">
+      <form id="admForm">
+        <label for="admKey">Admin password</label>
+        <input type="password" id="admKey" autocomplete="current-password" required>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Sign in</button><a class="btn outline" href="#top" id="admBack">Back to website</a></div>
+        <div class="msg" id="admMsg" role="status"></div>
+      </form>
+    </div>
+    <div id="admPanel" hidden>
+      <div class="adm-bar">
+        <div class="tabs" id="admTabs"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input type="search" class="search" id="admSearch" placeholder="Search name, email, session…" style="min-width:220px">
+          <button class="btn small outline" type="button" id="admRefresh">Refresh</button>
+          <button class="btn small grey" type="button" id="admLogout">Sign out</button>
+        </div>
+      </div>
+      <div class="adm-list" id="admList"></div>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <div>
@@ -418,7 +463,8 @@
     <div>
       <h4>Focal Person</h4>
       Dr. Muhammad Dawood, Associate Professor<br>
-      <a id="fEmail" href="#"></a> · <a id="fWa" href="#" target="_blank" rel="noopener noreferrer"></a>
+      <a id="fEmail" href="#"></a> · <a id="fWa" href="#" target="_blank" rel="noopener noreferrer"></a><br>
+      <a class="footer-admin" href="#admin">Admin login</a>
     </div>
   </div>
 </footer>
@@ -3014,6 +3060,119 @@ async function loadDirectory() {
   }
 }
 loadDirectory();
+
+// ---------- Admin panel (#admin) ----------
+{
+  const STATUS = { No: "Provisional", Yes: "Approved", Spam: "Spam" };
+  let adminKey = "", adminRows = [], adminTab = "No";
+  try { adminKey = sessionStorage.getItem("ec_admin") || ""; } catch (e) {}
+
+  function adminMsg(type, text) { const m = $("admMsg"); m.className = "msg " + type; m.textContent = text; }
+
+  async function adminCall(params) {
+    const body = new URLSearchParams(Object.assign({ key: adminKey }, params));
+    const res = await fetch(CONFIG.SCRIPT_URL, { method: "POST", body });
+    return res.json();
+  }
+
+  function showMode() {
+    const on = location.hash === "#admin";
+    document.body.classList.toggle("admin-mode", on);
+    if (on) { window.scrollTo(0, 0); if (adminKey) loadAdmin(); }
+  }
+
+  function signedOut(text) {
+    adminKey = ""; try { sessionStorage.removeItem("ec_admin"); } catch (e) {}
+    $("admPanel").hidden = true; $("admLogin").hidden = false;
+    if (text) adminMsg("err", text);
+  }
+
+  function authText(a) {
+    return a === "notset" ? "The admin password has not been set yet. In the Google Sheet, choose Alumni Admin › Set website admin password."
+         : a === "locked" ? "Too many wrong attempts. The admin panel is locked for 15 minutes."
+         : "Incorrect password.";
+  }
+
+  async function loadAdmin() {
+    $("admList").innerHTML = ""; $("admList").appendChild(el("div", "empty", "Loading registrations…"));
+    try {
+      const out = await adminCall({ action: "admin_list" });
+      if (!out.ok) { signedOut(authText(out.auth)); return; }
+      adminRows = out.rows || [];
+      $("admLogin").hidden = true; $("admPanel").hidden = false;
+      renderAdmin();
+    } catch (e) { $("admList").innerHTML = ""; $("admList").appendChild(el("div", "empty", "Could not reach the database. Check your connection and press Refresh.")); }
+  }
+
+  function renderAdmin() {
+    const tabs = $("admTabs"); tabs.innerHTML = "";
+    ["No", "Yes", "Spam", "All"].forEach((k) => {
+      const n = k === "All" ? adminRows.length : adminRows.filter((r) => r.Approved === k).length;
+      const b = el("button", "tab", (k === "All" ? "All" : STATUS[k]) + " ");
+      b.type = "button"; b.setAttribute("aria-selected", k === adminTab ? "true" : "false");
+      b.appendChild(el("span", "c", "(" + n + ")"));
+      b.addEventListener("click", () => { adminTab = k; renderAdmin(); });
+      tabs.appendChild(b);
+    });
+    const q = $("admSearch").value.trim().toLowerCase();
+    const rows = adminRows.filter((r) => adminTab === "All" || r.Approved === adminTab)
+      .filter((r) => !q || Object.values(r).join(" ").toLowerCase().includes(q));
+    const list = $("admList"); list.innerHTML = "";
+    if (!rows.length) { list.appendChild(el("div", "empty", adminTab === "No" ? "No registrations waiting for approval." : "Nothing here.")); return; }
+    rows.forEach((r) => {
+      const card = el("div", "adm-item st-" + r.Approved);
+      const h = el("h4", null, r["Full Name"]);
+      h.appendChild(el("span", "badge st-" + r.Approved, STATUS[r.Approved] || r.Approved));
+      card.appendChild(h);
+      card.appendChild(el("div", "adm-when", "Registered " + r.Timestamp));
+      const meta = el("div", "adm-meta");
+      const degrees = [r["BS Session"] && "BS " + r["BS Session"], r["MS/M.Phil. Session"] && "MS/M.Phil. " + r["MS/M.Phil. Session"], r["PhD Admission"] && "PhD " + r["PhD Admission"]].filter(Boolean).join(" · ");
+      [["Degrees", degrees], ["Roll no.", r["Roll No"]], ["Supervisor", r.Supervisor], ["Email", r.Email], ["Phone", r.Phone],
+       ["Position", [r["Job Title"], r.Organisation].filter(Boolean).join(", ")], ["Sector", r.Sector], ["Location", [r.City, r.Country].filter(Boolean).join(", ")],
+       ["Wants to help with", r.Involvement], ["Message", r.Message], ["Show in directory", r["Show in Directory"]]].forEach(([k, v]) => {
+        if (!v) return; const d = el("div"); d.appendChild(el("b", null, k + ": ")); d.appendChild(document.createTextNode(v)); meta.appendChild(d);
+      });
+      card.appendChild(meta);
+      const act = el("div", "adm-actions");
+      const mk = (label, cls, status) => {
+        const b = el("button", "btn small " + cls, label); b.type = "button";
+        b.addEventListener("click", async () => {
+          b.disabled = true; b.textContent = "Saving…";
+          try {
+            const out = await adminCall({ action: "admin_set", ids: r.id, status });
+            if (!out.ok) { if (out.auth) { signedOut(authText(out.auth)); return; } throw 0; }
+            r.Approved = status; renderAdmin();
+          } catch (e) { b.disabled = false; b.textContent = "Failed – try again"; }
+        });
+        return b;
+      };
+      if (r.Approved !== "Yes") act.appendChild(mk("Approve (make public)", "", "Yes"));
+      if (r.Approved !== "No") act.appendChild(mk(r.Approved === "Yes" ? "Remove from directory" : "Back to provisional", "outline", "No"));
+      if (r.Approved !== "Spam") act.appendChild(mk("Mark as spam", "grey", "Spam"));
+      card.appendChild(act);
+      list.appendChild(card);
+    });
+  }
+
+  $("admForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!CONFIG.SCRIPT_URL) { adminMsg("err", "The database is not connected."); return; }
+    adminKey = $("admKey").value; $("admKey").value = "";
+    adminMsg("ok", "Signing in…");
+    try {
+      const out = await adminCall({ action: "admin_list" });
+      if (!out.ok) { signedOut(authText(out.auth)); return; }
+      try { sessionStorage.setItem("ec_admin", adminKey); } catch (e2) {}
+      $("admMsg").className = "msg";
+      adminRows = out.rows || []; $("admLogin").hidden = true; $("admPanel").hidden = false; adminTab = "No"; renderAdmin();
+    } catch (err) { signedOut("Could not reach the database. Please try again."); }
+  });
+  $("admRefresh").addEventListener("click", loadAdmin);
+  $("admSearch").addEventListener("input", renderAdmin);
+  $("admLogout").addEventListener("click", () => { signedOut(""); location.hash = "#top"; });
+  window.addEventListener("hashchange", showMode);
+  showMode();
+}
 </script>
 </body>
 </html>

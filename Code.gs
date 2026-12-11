@@ -4,10 +4,12 @@
  * and serves the public (verified) alumni directory.
  *
  * Setup: see README.md. Run setup() once, then Deploy > New deployment > Web app.
+ * New registrations are NOT emailed. Review them in the website's admin panel
+ * (https://bzu-enviroconnect.github.io/#admin) or in this Sheet.
+ * Set the admin panel password from the Sheet: Alumni Admin > Set website admin password.
  */
 
 const SHEET_NAME = 'Alumni';
-const NOTIFY_EMAIL = 'drdawood@bzu.edu.pk';      // optional: your email to get a notice for each new registration
 const AUTO_APPROVE = false;   // keep false: every entry stays PROVISIONAL until the admin approves it
 
 const HEADERS = [
@@ -56,6 +58,8 @@ function onOpen() {
     .addSeparator()
     .addItem('Show provisional entries only', 'showPending')
     .addItem('Show all entries', 'showAll')
+    .addSeparator()
+    .addItem('Set website admin password', 'setAdminPassword')
     .addToUi();
 }
 
@@ -101,6 +105,7 @@ function json_(obj) {
 /** Registration form submissions */
 function doPost(e) {
   const p = (e && e.parameter) || {};
+  if (p.action === 'admin_list' || p.action === 'admin_set') return admin_(p);
   if (p.website) return json_({ ok: true });                       // spam bot (honeypot)
   const required = ['name', 'email', 'city', 'country', 'sector'];
   for (const k of required) if (!String(p[k] || '').trim()) return json_({ ok: false, error: 'Missing ' + k });
@@ -128,14 +133,6 @@ function doPost(e) {
     lock.releaseLock();
   }
 
-  if (NOTIFY_EMAIL) {
-    try {
-      MailApp.sendEmail(NOTIFY_EMAIL, 'BZU EnviroConnect – new registration: ' + clean_(p.name, 100),
-        clean_(p.name, 100) + '\n' + [p.bs && 'BS ' + p.bs, p.ms && 'MS/M.Phil. ' + p.ms, p.phd && 'PhD ' + p.phd].filter(String).join(' | ') + '\n' +
-        [p.jobtitle, p.org].filter(String).join(', ') + '\n' + p.city + ', ' + p.country +
-        '\nInvolvement: ' + (p.engage || '-') + '\n\nStatus: PROVISIONAL. Open the sheet and use Alumni Admin > Approve selected rows to make it public.');
-    } catch (err) {}
-  }
   return json_({ ok: true });
 }
 
@@ -165,4 +162,66 @@ function doGet(e) {
     });
   });
   return json_({ ok: true, total: total, alumni: alumni });
+}
+
+/* ---------- Website admin panel ---------- */
+const PROPS = PropertiesService.getScriptProperties();
+
+function hash_(pw, salt) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + pw, Utilities.Charset.UTF_8);
+  return bytes.map((b) => ('0' + (b & 0xff).toString(16)).slice(-2)).join('');
+}
+
+/** Sheet menu: Alumni Admin > Set website admin password (only people who can edit the Sheet can do this). */
+function setAdminPassword() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('Website admin password', 'Choose a password for the admin panel at bzu-enviroconnect.github.io/#admin (at least 10 characters).', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const pw = r.getResponseText().trim();
+  if (pw.length < 10) { ui.alert('Please use at least 10 characters.'); return; }
+  const salt = Utilities.getUuid();
+  PROPS.setProperties({ ADMIN_SALT: salt, ADMIN_HASH: hash_(pw, salt) });
+  CacheService.getScriptCache().remove('admin_fails');
+  ui.alert('Admin password saved. Use it at bzu-enviroconnect.github.io/#admin');
+}
+
+function checkAdmin_(pw) {
+  const cache = CacheService.getScriptCache();
+  const fails = Number(cache.get('admin_fails') || 0);
+  if (fails >= 10) return 'locked';
+  const salt = PROPS.getProperty('ADMIN_SALT'), h = PROPS.getProperty('ADMIN_HASH');
+  if (!salt || !h) return 'notset';
+  if (hash_(String(pw || ''), salt) === h) { cache.remove('admin_fails'); return 'ok'; }
+  cache.put('admin_fails', String(fails + 1), 900);   // 10 wrong tries locks the panel for 15 minutes
+  return 'bad';
+}
+
+function admin_(p) {
+  const auth = checkAdmin_(p.key);
+  if (auth !== 'ok') return json_({ ok: false, auth: auth });
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  const values = sh.getDataRange().getValues();
+  const h = values[0];
+  const col = (name) => h.indexOf(name);
+  const idOf = (r) => (r[0] instanceof Date ? r[0].getTime() : String(r[0])) + '|' + r[col('Email')];
+
+  if (p.action === 'admin_set') {
+    if (['Yes', 'No', 'Spam'].indexOf(p.status) < 0) return json_({ ok: false, error: 'Bad status' });
+    const ids = String(p.ids || '').split(',').filter(String);
+    let n = 0;
+    for (let i = 1; i < values.length; i++) {
+      if (ids.indexOf(idOf(values[i])) >= 0) { sh.getRange(i + 1, col('Approved') + 1).setValue(p.status); n++; }
+    }
+    return json_({ ok: true, updated: n });
+  }
+
+  const rows = [];
+  for (let i = 1; i < values.length; i++) {
+    const r = values[i];
+    if (!r[col('Full Name')]) continue;
+    const o = { id: idOf(r) };
+    h.forEach((name, k) => { o[name] = r[k] instanceof Date ? Utilities.formatDate(r[k], 'Asia/Karachi', 'dd MMM yyyy, HH:mm') : String(r[k]); });
+    rows.push(o);
+  }
+  return json_({ ok: true, rows: rows.reverse() });
 }

@@ -194,9 +194,10 @@ function doPost(e) {
   if (p.action === 'job') return job_(p);
   if (p.action === 'mentor_req') return mentorReq_(p);
 
-  const required = ['name', 'email', 'city', 'country', 'sector'];
+  const required = ['name', 'email', 'phone', 'city', 'country', 'sector'];
   for (const k of required) if (!String(p[k] || '').trim()) return json_({ ok: false, error: 'Missing ' + k });
   if (p.consent !== 'Yes') return json_({ ok: false, error: 'Consent required' });
+  if (!phoneKey_(p.phone)) return json_({ ok: false, error: 'Bad phone' });
   const okSession = (v, re) => !v || re.test(v) || v === 'Other / not listed';
   if (!p.bs && !p.ms && !p.phd) return json_({ ok: false, error: 'No degree selected' });
   if (!okSession(p.bs, /^\d{4}-\d{2}$/) || !okSession(p.ms, /^\d{4}-\d{2}$/) || !okSession(p.phd, /^Admitted \d{4}$/))

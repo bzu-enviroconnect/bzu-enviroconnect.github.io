@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BZU EnviroConnect | Alumni Network of the Department of Environmental Sciences, Bahauddin Zakariya University, Multan</title>
-<meta name="claude:search" content="Alumni network website for graduates of an environmental sciences department, with a registration form, a session-wise alumni directory, approved alumni messages, an admin approval panel, and contact details with a QR code. Light ivory page with indigo, emerald and gold accents and three circular monograms. Also known as an alumni portal or graduate registry.">
+<meta name="claude:search" content="Alumni network website for graduates of an environmental sciences department, with a registration form, a session-wise alumni directory, approved alumni messages, a notice board, jobs and internships, a mentors list, an admin approval panel, and contact details with a QR code. Light ivory page with indigo, emerald and gold accents and three circular monograms. Also known as an alumni portal or graduate registry.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@
   .btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7)}
   .btn.ghost:hover{background:rgba(255,255,255,.12)}
   .btn.small{padding:8px 16px;font-size:14px}
-  @media(max-width:720px){.links{display:none}}
+  @media(max-width:1040px){.links{display:none}}
   .btn.small{white-space:nowrap}
   @media(max-width:480px){.brand small{display:none}.brand{font-size:14px}.logo{width:36px;height:36px}}
   /* Hero */
@@ -190,6 +190,32 @@
   .btn{letter-spacing:.01em}
   .card{transition:transform .2s,box-shadow .2s}
   .card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(45,42,134,.08)}
+  /* Notices, jobs, mentors, community strip */
+  .feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:22px}
+  .post{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:8px}
+  section.alt .post{background:var(--bg)}
+  .post h3{margin:0;font-size:19px;color:var(--navy);font-family:var(--serif);font-weight:600}
+  .post p{margin:0;font-size:15px;color:#3b3f52;white-space:pre-line}
+  .post .meta{font-size:13px;color:var(--muted)}
+  .chip{display:inline-block;align-self:flex-start;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--green-light);color:var(--green-dark)}
+  .chip.Event{background:#eef0ff;color:#2d2a86} .chip.Job,.chip.Internship{background:#fff4dc;color:#8a5a00} .chip.Scholarship{background:#fdecef;color:#8a1c3c}
+  .post a.go{font-weight:600;font-size:14px}
+  .mentor-req{margin-top:6px}
+  .mentor-req summary{cursor:pointer;font-weight:600;color:var(--green-dark);font-size:14px}
+  .mentor-req form{padding:14px 0 0;border:0;background:transparent}
+  .community{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:24px}
+  @media(max-width:820px){.community{grid-template-columns:1fr}}
+  .community .box{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+  .community h3{margin:0 0 12px;font-size:16px;color:var(--navy);font-family:var(--serif)}
+  .newest{display:flex;flex-wrap:wrap;gap:14px}
+  .newest .nm{display:flex;flex-direction:column;align-items:center;gap:6px;width:84px;text-align:center;font-size:12.5px;line-height:1.3}
+  .newest .av{grid-row:auto;width:52px;height:52px;flex:none}
+  .lb-row{display:grid;grid-template-columns:110px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px;margin-bottom:8px}
+  .lb-bar{height:10px;border-radius:999px;background:var(--green-light);overflow:hidden}
+  .lb-bar span{display:block;height:100%;background:var(--green);border-radius:999px}
+  .lb-row b{text-align:right;color:var(--navy)}
+  .req-diff{font-size:14px;margin:8px 0 12px;display:grid;gap:3px}
+  .req-diff del{color:#8a1c1c} .req-diff ins{color:#0c6446;text-decoration:none;font-weight:600}
   /* Voices */
   .voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:22px}
   .voice{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:20px;position:relative}
@@ -207,7 +233,7 @@
   .deg.deg.bad,.deg.bad:has(input:checked){border-color:#e57373;background:#fff5f4}
   .flag{display:inline-block;font-size:12.5px;border-radius:8px;padding:3px 10px;margin:6px 6px 0 0}
   .flag.good{background:#e3f4ec;color:#0c6446} .flag.mid{background:#eef0ff;color:#2d2a86} .flag.warn{background:#fdecea;color:#8a1c1c}
-  .adm-switch{display:flex;gap:8px;margin-bottom:14px}
+  .adm-switch{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
   /* Admin panel */
   #admin{display:none;background:#fff;border-top:4px solid var(--navy)}
   body.admin-mode #admin{display:block}
@@ -245,8 +271,10 @@
       <a href="#about">About</a>
       <a href="#register">Register</a>
       <a href="#directory">Directory</a>
+      <a href="#notices">Notices</a>
+      <a href="#jobs">Jobs</a>
+      <a href="#mentors">Mentors</a>
       <a href="#voices">Voices</a>
-      <a href="#involved">Get involved</a>
       <a href="#contact">Contact</a>
     </div>
     <a href="#register" class="btn small">Join now</a>
@@ -267,7 +295,7 @@
     </div>
     <div class="stats" aria-live="polite">
       <div class="stat"><b style="color:var(--saffron-dark)">2010</b><span>Department established</span></div>
-      <div class="stat"><b id="stTotal">–</b><span>Alumni registered</span></div>
+      <div class="stat"><b id="stTotal">–</b><span>Alumni in the network</span></div>
       <div class="stat"><b id="stSessions">–</b><span>Sessions connected</span></div>
       <div class="stat"><b id="stCountries">–</b><span>Countries</span></div>
     </div>
@@ -324,7 +352,7 @@
           <div><label for="email">Email <span class="req">*</span></label><input type="email" id="email" name="email" required maxlength="120" autocomplete="email"></div>
           <div><label for="phone">Mobile / WhatsApp <span class="opt">(optional)</span></label><input type="tel" id="phone" name="phone" maxlength="25" placeholder="03XX-XXXXXXX" autocomplete="tel"></div>
           <div><label for="city">Current city <span class="req">*</span></label><input type="text" id="city" name="city" required maxlength="60" placeholder="e.g. Multan, Lahore, Riyadh"></div>
-          <div><label for="country">Country <span class="req">*</span></label><input type="text" id="country" name="country" required maxlength="60" value="Pakistan"></div>
+          <div><label for="country">Country (current location) <span class="req">*</span></label><select id="country" name="country" required><option value="">Select country</option><option>Pakistan</option><optgroup label="Common destinations"><option>China</option><option>Saudi Arabia</option><option>United Arab Emirates</option><option>Qatar</option><option>Oman</option><option>Kuwait</option><option>Bahrain</option><option>United Kingdom</option><option>United States</option><option>Canada</option><option>Australia</option><option>Germany</option><option>Malaysia</option><option>Türkiye</option><option>South Korea</option><option>Japan</option><option>Italy</option><option>France</option><option>Netherlands</option><option>Sweden</option><option>New Zealand</option></optgroup><optgroup label="Other countries"><option>Afghanistan</option><option>Albania</option><option>Algeria</option><option>Argentina</option><option>Armenia</option><option>Austria</option><option>Azerbaijan</option><option>Bangladesh</option><option>Belarus</option><option>Belgium</option><option>Bhutan</option><option>Bosnia and Herzegovina</option><option>Brazil</option><option>Brunei</option><option>Bulgaria</option><option>Cambodia</option><option>Chile</option><option>Colombia</option><option>Croatia</option><option>Cyprus</option><option>Czech Republic</option><option>Denmark</option><option>Egypt</option><option>Estonia</option><option>Ethiopia</option><option>Finland</option><option>Georgia</option><option>Ghana</option><option>Greece</option><option>Hong Kong</option><option>Hungary</option><option>Iceland</option><option>India</option><option>Indonesia</option><option>Iran</option><option>Iraq</option><option>Ireland</option><option>Jordan</option><option>Kazakhstan</option><option>Kenya</option><option>Kyrgyzstan</option><option>Latvia</option><option>Lebanon</option><option>Libya</option><option>Lithuania</option><option>Luxembourg</option><option>Maldives</option><option>Malta</option><option>Mauritius</option><option>Mexico</option><option>Mongolia</option><option>Morocco</option><option>Myanmar</option><option>Nepal</option><option>Nigeria</option><option>Norway</option><option>Philippines</option><option>Poland</option><option>Portugal</option><option>Romania</option><option>Russia</option><option>Singapore</option><option>Slovakia</option><option>Slovenia</option><option>South Africa</option><option>Spain</option><option>Sri Lanka</option><option>Sudan</option><option>Switzerland</option><option>Syria</option><option>Taiwan</option><option>Tajikistan</option><option>Tanzania</option><option>Thailand</option><option>Tunisia</option><option>Turkmenistan</option><option>Uganda</option><option>Ukraine</option><option>Uzbekistan</option><option>Vietnam</option><option>Yemen</option></optgroup><option value="Other">Other (not listed)</option></select><div class="hint">The country where you live or work now.</div></div>
         </div>
         <div class="photo-box">
           <div class="photo-prev" id="photoPrev">No photo</div>
@@ -395,6 +423,7 @@
           <label class="check"><input type="checkbox" name="engage" value="Scholarship / medal sponsor">Sponsor a scholarship or medal</label>
           <label class="check"><input type="checkbox" name="engage" value="Welfare fund">Contribute to the welfare fund</label>
         </div>
+        <label class="check" style="margin-top:12px;background:var(--green-light);padding:10px 12px;border-radius:10px"><input type="checkbox" id="mentorOpt"><span><b>List me publicly as a mentor</b> <span class="opt">(optional)</span>. Students can ask the alumni office to connect them with you. Your phone and email are never shown.</span></label>
         <div style="margin-top:16px"><label for="message">Message or suggestion <span class="opt">(optional)</span></label><textarea id="message" name="message" maxlength="600"></textarea></div>
       </fieldset>
 
@@ -415,11 +444,60 @@
   <div class="wrap">
     <h2>Alumni directory</h2>
     <p class="sub">Browse by programme and session. Only entries approved by the department's alumni office are shown here.</p>
+    <div class="community" id="community" hidden>
+      <div class="box"><h3>Newest members</h3><div class="newest" id="newest"></div></div>
+      <div class="box"><h3>Most connected batches</h3><div id="leaders"></div></div>
+    </div>
     <div class="dir-tools">
       <div class="tabs" role="tablist" id="tabs"></div>
       <input type="search" class="search" id="search" placeholder="Search by name, organisation or city">
     </div>
     <div id="dirBody"><div class="empty">Loading directory…</div></div>
+  </div>
+</section>
+
+<section id="notices" class="alt">
+  <div class="wrap">
+    <p class="kicker">Notice board</p>
+    <h2>News, events and opportunities</h2>
+    <p class="sub">Announcements from the Department of Environmental Sciences for alumni and students: reunions, seminars, scholarships and news.</p>
+    <div class="feed" id="noticeList"><div class="empty">Loading notices…</div></div>
+  </div>
+</section>
+
+<section id="jobs">
+  <div class="wrap">
+    <p class="kicker">Jobs &amp; internships</p>
+    <h2>Opportunities shared by our alumni</h2>
+    <p class="sub">Openings in environmental protection, the development sector, industry, consultancy and research, posted by approved members and checked by the alumni office. Listings disappear after their deadline.</p>
+    <div class="feed" id="jobList"><div class="empty">Loading opportunities…</div></div>
+    <details class="share">
+      <summary>Approved member? Post a job or internship</summary>
+      <form id="jobForm" novalidate>
+        <div class="row">
+          <div><label for="j_email">Your registered email <span class="req">*</span></label><input type="email" id="j_email" maxlength="120" required></div>
+          <div><label for="j_session">One of your sessions <span class="req">*</span></label><select id="j_session" class="sess-pick" required></select></div>
+          <div><label for="j_title">Position title <span class="req">*</span></label><input type="text" id="j_title" maxlength="120" placeholder="e.g. Environmental Officer"></div>
+          <div><label for="j_org">Organisation <span class="req">*</span></label><input type="text" id="j_org" maxlength="120"></div>
+          <div><label for="j_kind">Type</label><select id="j_kind"><option>Job</option><option>Internship</option></select></div>
+          <div><label for="j_loc">Location</label><input type="text" id="j_loc" maxlength="80" placeholder="e.g. Multan / Lahore / Remote"></div>
+          <div class="full"><label for="j_details">Details</label><textarea id="j_details" maxlength="800" placeholder="Qualification, experience, stipend or salary range"></textarea></div>
+          <div><label for="j_apply">How to apply <span class="req">*</span></label><input type="text" id="j_apply" maxlength="200" placeholder="Email or https:// link"></div>
+          <div><label for="j_deadline">Last date to apply</label><input type="date" id="j_deadline"></div>
+        </div>
+        <div style="margin-top:16px"><button class="btn" type="submit" id="j_btn">Send for approval</button></div>
+        <div class="msg" id="j_out" role="status"></div>
+      </form>
+    </details>
+  </div>
+</section>
+
+<section id="mentors" class="alt">
+  <div class="wrap">
+    <p class="kicker">Mentors</p>
+    <h2>Learn from those who walked the path</h2>
+    <p class="sub">Approved alumni who have offered to guide current students on theses, careers and higher studies. Send a request, and the alumni office will put you in touch. Mentors' contact details are never shown publicly.</p>
+    <div class="feed" id="mentorList"><div class="empty">Loading mentors…</div></div>
   </div>
 </section>
 
@@ -455,6 +533,45 @@
       <div class="card"><h3>Internships and field visits</h3><p>Open your organisation's doors for summer internships and field visits.</p></div>
       <div class="card"><h3>Scholarships and medals</h3><p>Sponsor a need-based scholarship or a gold medal in your name or your batch's name.</p></div>
     </div>
+  </div>
+</section>
+
+<section id="myentry" class="alt">
+  <div class="wrap">
+    <p class="kicker">Already registered?</p>
+    <h2>Update or remove your entry</h2>
+    <p class="sub">Changed jobs or cities, want to add a photo, offer mentoring, or leave the network? Send a request. The alumni office applies it after a quick check.</p>
+    <details class="share">
+      <summary>Request a change to my entry</summary>
+      <form id="reqForm" novalidate>
+        <div class="row">
+          <div><label for="r_email">Your registered email <span class="req">*</span></label><input type="email" id="r_email" maxlength="120" required></div>
+          <div><label for="r_session">One of your sessions <span class="req">*</span></label><select id="r_session" class="sess-pick" required></select></div>
+          <div class="full"><label class="check" style="display:inline-flex;margin-right:20px"><input type="radio" name="r_type" value="Update" checked> Update my details</label><label class="check" style="display:inline-flex"><input type="radio" name="r_type" value="Remove"> Remove me from the network</label></div>
+        </div>
+        <div id="r_update">
+          <p class="hint" style="margin:14px 0 10px">Fill in only what has changed. Empty fields stay as they are.</p>
+          <div class="row">
+            <div><label for="r_jobtitle">New job title / position</label><input type="text" id="r_jobtitle" maxlength="100"></div>
+            <div><label for="r_org">New organisation</label><input type="text" id="r_org" maxlength="120"></div>
+            <div><label for="r_sector">New sector</label><select id="r_sector"></select></div>
+            <div><label for="r_city">New city</label><input type="text" id="r_city" maxlength="60"></div>
+            <div><label for="r_country">New country</label><select id="r_country"></select></div>
+            <div><label for="r_linkedin">New LinkedIn link</label><input type="url" id="r_linkedin" maxlength="200" placeholder="https://www.linkedin.com/in/..."></div>
+            <div><label for="r_directory">Show me in the public directory</label><select id="r_directory"><option value="">No change</option><option>Yes</option><option>No</option></select></div>
+            <div><label for="r_mentor">List me as a mentor</label><select id="r_mentor"><option value="">No change</option><option>Yes</option><option>No</option></select></div>
+            <div><label for="r_photoShow">Show my photo publicly</label><select id="r_photoShow"><option value="">No change</option><option>Yes</option><option>No</option></select></div>
+            <div><label for="r_photo">New photo <span class="opt">(optional)</span></label><input type="file" id="r_photo" accept="image/*"></div>
+          </div>
+        </div>
+        <div id="r_remove" hidden style="margin-top:14px">
+          <label for="r_reason">Reason <span class="opt">(optional)</span></label><input type="text" id="r_reason" maxlength="300">
+          <p class="hint">After approval your name disappears from the directory and all public lists.</p>
+        </div>
+        <div style="margin-top:16px"><button class="btn" type="submit" id="r_btn">Send request</button></div>
+        <div class="msg" id="r_out" role="status"></div>
+      </form>
+    </details>
   </div>
 </section>
 
@@ -499,8 +616,8 @@
 <section id="admin" aria-label="Admin panel">
   <div class="wrap">
     <p class="kicker">Alumni office only</p>
-    <h2>Admin panel: review registrations</h2>
-    <p class="sub">New registrations stay <strong>provisional</strong> until you approve them here. Approved entries appear in the public directory within a minute.</p>
+    <h2>Admin panel</h2>
+    <p class="sub">Everything alumni submit (registrations, messages, update requests, job posts and mentorship requests) waits here for your decision. Changes appear on the public site within a minute.</p>
     <div id="admLogin" class="adm-login">
       <form id="admForm">
         <label for="admKey">Admin password</label>
@@ -515,6 +632,10 @@
           <div class="adm-switch" id="admSwitch">
             <button class="btn small" type="button" data-v="reg">Registrations</button>
             <button class="btn small outline" type="button" data-v="msg">Messages</button>
+            <button class="btn small outline" type="button" data-v="req">Update requests</button>
+            <button class="btn small outline" type="button" data-v="notice">Notices</button>
+            <button class="btn small outline" type="button" data-v="job">Jobs</button>
+            <button class="btn small outline" type="button" data-v="mreq">Mentor requests</button>
           </div>
           <div class="tabs" id="admTabs"></div>
         </div>
@@ -3050,6 +3171,7 @@ $("regForm").addEventListener("submit", async (e) => {
     .forEach((k) => data.append(k, (f[k].value || "").trim()));
   DEGS.forEach(([, cb, sel, key]) => data.append(key, $(cb).checked ? $(sel).value : ""));
   data.append("photo", PHOTO);
+  data.append("mentor_list", $("mentorOpt").checked ? "Yes" : "No");
   data.append("photo_show", PHOTO && $("photoShow").checked ? "Yes" : "No");
   data.append("engage", [...f.querySelectorAll('input[name="engage"]:checked')].map((c) => c.value).join("; "));
   data.append("directory", f.directory.checked ? "Yes" : "No");
@@ -3175,11 +3297,16 @@ async function loadPhotos(scope) {
   } catch (e) {}
 }
 
-function renderStats(stats) {
-  $("stTotal").textContent = stats.total != null ? stats.total : ALUMNI.length;
+// All three counters count approved alumni shown in the directory only.
+const COUNTRY_ALIAS = { pak: "pakistan", pk: "pakistan", uae: "united arab emirates", ksa: "saudi arabia", uk: "united kingdom",
+  "great britain": "united kingdom", england: "united kingdom", usa: "united states", us: "united states", "united states of america": "united states",
+  prc: "china", "p.r. china": "china", turkey: "türkiye", korea: "south korea" };
+function countryKey(c) { const k = String(c || "").trim().toLowerCase().replace(/\s+/g, " "); return COUNTRY_ALIAS[k] || k; }
+function renderStats() {
+  $("stTotal").textContent = PEOPLE.length;
   const sessions = new Set(ALUMNI.map((a) => a.programme + "|" + a.session));
   $("stSessions").textContent = sessions.size;
-  const countries = new Set(PEOPLE.map((a) => (a.country || "").trim().toLowerCase()).filter(Boolean));
+  const countries = new Set(PEOPLE.map((a) => countryKey(a.country)).filter((k) => k && k !== "other"));
   $("stCountries").textContent = countries.size;
 }
 
@@ -3211,7 +3338,7 @@ async function loadDirectory() {
     });
     const firstWithData = Object.keys(PROGRAMMES).find((p) => ALUMNI.some((a) => a.programme === p));
     if (firstWithData) activeProg = firstWithData;
-    renderTabs(); renderDirectory(); renderStats(out);
+    renderTabs(); renderDirectory(); renderStats(out); renderCommunity();
   } catch (err) {
     clearTimeout(timer);
     $("dirBody").innerHTML = "";
@@ -3219,6 +3346,202 @@ async function loadDirectory() {
   }
 }
 loadDirectory();
+
+// ---------- Shared helpers for member-verified forms ----------
+function fillSessions(sel) {
+  sel.add(new Option("Select the session you registered with", ""));
+  DEGS.forEach(([prog]) => sessionsFor(prog).filter((x) => !/^Other/.test(x)).forEach((x) => sel.add(new Option(PROGRAMMES[prog].label + " " + x, PROGRAMMES[prog].label + " " + x))));
+}
+document.querySelectorAll(".sess-pick").forEach(fillSessions);
+function say(id, type, text) { $(id).className = "msg " + type; $(id).textContent = text; }
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+async function postForm(params) { return (await fetch(CONFIG.SCRIPT_URL, { method: "POST", body: new URLSearchParams(params) })).json(); }
+async function getJSON(action) { return (await fetch(CONFIG.SCRIPT_URL + "?action=" + action)).json(); }
+function memberError(code) {
+  return code === "notmember" ? "We could not find an approved member with that email and session. Please use the details you registered with."
+       : code === "toomany" ? "You already have requests waiting for review. Please wait until they are processed."
+       : code === "nochange" ? "Please fill in at least one detail to change."
+       : "Sorry, something went wrong. Please try again.";
+}
+function linkOrText(v) {
+  const t = String(v || "").trim();
+  if (/^https:\/\//i.test(t)) { const a = el("a", "go", "Apply / details →"); a.href = t; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+  if (EMAIL_RE.test(t)) { const a = el("a", "go", "Apply: " + t); a.href = "mailto:" + t; return a; }
+  return el("span", "meta", "How to apply: " + t);
+}
+
+// ---------- Notice board ----------
+async function loadNotices() {
+  const box = $("noticeList");
+  if (!CONFIG.SCRIPT_URL) { box.innerHTML = ""; box.appendChild(el("div", "empty", "Notices will appear here.")); return; }
+  try {
+    const res = await getJSON("notices"); box.innerHTML = "";
+    const list = res.notices || [];
+    if (!list.length) { box.appendChild(el("div", "empty", "No notices at the moment. Check back soon.")); return; }
+    list.forEach((n) => {
+      const c = el("div", "post");
+      if (n.category) c.appendChild(el("span", "chip " + String(n.category).replace(/[^A-Za-z]/g, ""), n.category));
+      c.appendChild(el("h3", null, n.title));
+      c.appendChild(el("div", "meta", n.date));
+      if (n.body) c.appendChild(el("p", null, n.body));
+      if (/^https:\/\//i.test(n.link || "")) { const a = el("a", "go", "Read more →"); a.href = n.link; a.target = "_blank"; a.rel = "noopener noreferrer"; c.appendChild(a); }
+      box.appendChild(c);
+    });
+  } catch (e) { box.innerHTML = ""; box.appendChild(el("div", "empty", "Notices could not be loaded right now.")); }
+}
+
+// ---------- Jobs & internships ----------
+async function loadJobs() {
+  const box = $("jobList");
+  if (!CONFIG.SCRIPT_URL) { box.innerHTML = ""; box.appendChild(el("div", "empty", "Opportunities will appear here.")); return; }
+  try {
+    const res = await getJSON("jobs"); box.innerHTML = "";
+    const list = res.jobs || [];
+    if (!list.length) { box.appendChild(el("div", "empty", "No open positions right now. Approved members can share one below.")); return; }
+    list.forEach((j) => {
+      const c = el("div", "post");
+      c.appendChild(el("span", "chip " + (j.kind === "Internship" ? "Internship" : "Job"), j.kind || "Job"));
+      c.appendChild(el("h3", null, j.title));
+      c.appendChild(el("div", "meta", [j.org, j.location].filter(Boolean).join(" · ")));
+      if (j.details) c.appendChild(el("p", null, j.details));
+      c.appendChild(el("div", "meta", (j.deadline ? "Last date: " + j.deadline + " · " : "") + "Shared by " + j.by + " on " + j.date));
+      c.appendChild(linkOrText(j.apply));
+      box.appendChild(c);
+    });
+  } catch (e) { box.innerHTML = ""; box.appendChild(el("div", "empty", "Opportunities could not be loaded right now.")); }
+}
+$("jobForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const v = (id) => $(id).value.trim();
+  if (!EMAIL_RE.test(v("j_email")) || !v("j_session")) { say("j_out", "err", "Please enter your registered email and choose one of your sessions."); return; }
+  if (!v("j_title") || !v("j_org") || !v("j_apply")) { say("j_out", "err", "Please fill in the position, organisation and how to apply."); return; }
+  if (!CONFIG.SCRIPT_URL) { say("j_out", "err", "Posting is not open yet."); return; }
+  const btn = $("j_btn"); btn.disabled = true; btn.textContent = "Sending…";
+  try {
+    const res = await postForm({ action: "job", email: v("j_email"), session: v("j_session"), title: v("j_title"), org: v("j_org"), kind: v("j_kind"),
+      location: v("j_loc"), details: v("j_details"), apply: v("j_apply"), deadline: v("j_deadline") });
+    if (res.ok) { $("jobForm").reset(); say("j_out", "ok", "Thank you! Your post has been sent to the alumni office and will appear here once approved."); }
+    else say("j_out", "err", res.error === "missing" ? "Please fill in the required fields." : memberError(res.error));
+  } catch (err) { say("j_out", "err", "Sorry, something went wrong. Please check your connection and try again."); }
+  finally { btn.disabled = false; btn.textContent = "Send for approval"; }
+});
+
+// ---------- Mentors ----------
+async function loadMentors() {
+  const box = $("mentorList");
+  if (!CONFIG.SCRIPT_URL) { box.innerHTML = ""; box.appendChild(el("div", "empty", "Mentors will appear here.")); return; }
+  try {
+    const res = await getJSON("mentors"); box.innerHTML = "";
+    const list = res.mentors || [];
+    if (!list.length) { box.appendChild(el("div", "empty", "Our first mentors are joining soon. Alumni: tick \"List me as a mentor\" when you register or update your entry.")); return; }
+    list.forEach((m, i) => {
+      const c = el("div", "post");
+      const who = el("div", "who"); who.style.cssText = "display:flex;gap:12px;align-items:center";
+      const av = el("div", "av " + ["", "g", "o"][m.name.length % 3], initials(m.name)); av.style.cssText = "width:52px;height:52px;flex:none;grid-row:auto";
+      if (m.hasPhoto) av.dataset.pid = m.id;
+      who.appendChild(av);
+      const t = el("div"); t.appendChild(el("h3", null, m.name)); t.appendChild(el("div", "meta", (m.sessions || []).join(" · "))); who.appendChild(t);
+      c.appendChild(who);
+      if (m.position) c.appendChild(el("p", null, m.position));
+      c.appendChild(el("div", "meta", [m.sector, m.city].filter(Boolean).join(" · ")));
+      const d = el("details", "mentor-req");
+      d.appendChild(el("summary", null, "Request mentorship"));
+      const f = el("form"); f.noValidate = true;
+      const fid = "mq" + i;
+      f.innerHTML = '<div class="row"><div><label for="' + fid + 'n">Your name *</label><input type="text" id="' + fid + 'n" maxlength="100"></div>' +
+        '<div><label for="' + fid + 'c">Phone or email *</label><input type="text" id="' + fid + 'c" maxlength="120"></div>' +
+        '<div class="full"><label for="' + fid + 'p">Programme and semester</label><input type="text" id="' + fid + 'p" maxlength="80" placeholder="e.g. BS 6th semester"></div>' +
+        '<div class="full"><label for="' + fid + 'm">What would you like guidance on? *</label><textarea id="' + fid + 'm" maxlength="600"></textarea></div></div>' +
+        '<div style="margin-top:12px"><button class="btn small" type="submit">Send request</button></div><div class="msg" id="' + fid + 'o" role="status"></div>';
+      f.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const g = (x) => $(fid + x).value.trim();
+        if (!g("n") || !g("c") || g("m").length < 10) { say(fid + "o", "err", "Please fill in your name, a contact and a short message."); return; }
+        const btn = f.querySelector("button"); btn.disabled = true;
+        try {
+          const res = await postForm({ action: "mentor_req", mentor: m.id, name: g("n"), contact: g("c"), programme: g("p"), message: g("m") });
+          if (res.ok) { f.reset(); say(fid + "o", "ok", "Request sent. The alumni office will contact you after speaking to " + m.name + "."); }
+          else say(fid + "o", "err", "Sorry, the request could not be sent. Please try again.");
+        } catch (err) { say(fid + "o", "err", "Sorry, something went wrong. Please try again."); }
+        finally { btn.disabled = false; }
+      });
+      d.appendChild(f); c.appendChild(d); box.appendChild(c);
+    });
+    loadPhotos(box);
+  } catch (e) { box.innerHTML = ""; box.appendChild(el("div", "empty", "Mentors could not be loaded right now.")); }
+}
+
+// ---------- Update or remove my entry ----------
+{
+  $("r_sector").add(new Option("No change", ""));
+  [...$("sector").options].slice(1).forEach((o) => $("r_sector").add(new Option(o.text, o.text)));
+  $("r_country").add(new Option("No change", ""));
+  [...$("country").querySelectorAll("option")].slice(1).forEach((o) => $("r_country").add(new Option(o.text, o.value)));
+  let rPhoto = "";
+  $("r_photo").addEventListener("change", () => {
+    const f = $("r_photo").files[0]; rPhoto = "";
+    if (!f || !/^image\//.test(f.type)) return;
+    const url = URL.createObjectURL(f), img = new Image();
+    img.onload = () => {
+      const S = 300, side = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement("canvas"); c.width = S; c.height = S;
+      c.getContext("2d").drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, S, S);
+      URL.revokeObjectURL(url);
+      let q = 0.82, out = c.toDataURL("image/jpeg", q);
+      while (out.length > 45000 && q > 0.4) { q -= 0.1; out = c.toDataURL("image/jpeg", q); }
+      rPhoto = out;
+    };
+    img.src = url;
+  });
+  document.querySelectorAll('input[name="r_type"]').forEach((r) => r.addEventListener("change", () => {
+    const rem = document.querySelector('input[name="r_type"]:checked').value === "Remove";
+    $("r_update").hidden = rem; $("r_remove").hidden = !rem;
+  }));
+  $("reqForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const v = (id) => $(id).value.trim();
+    if (!EMAIL_RE.test(v("r_email")) || !v("r_session")) { say("r_out", "err", "Please enter your registered email and choose one of your sessions."); return; }
+    if (v("r_linkedin") && !/^https:\/\//i.test(v("r_linkedin"))) { say("r_out", "err", "LinkedIn link should start with https://"); return; }
+    if (!CONFIG.SCRIPT_URL) { say("r_out", "err", "Requests are not open yet."); return; }
+    const type = document.querySelector('input[name="r_type"]:checked').value;
+    const p = { action: "request", email: v("r_email"), session: v("r_session"), type };
+    if (type === "Remove") p.reason = v("r_reason");
+    else Object.assign(p, { jobtitle: v("r_jobtitle"), org: v("r_org"), sector: v("r_sector"), city: v("r_city"), country: v("r_country"), linkedin: v("r_linkedin"),
+      directory: v("r_directory"), mentor_list: v("r_mentor"), photo_show: v("r_photoShow"), photo: rPhoto });
+    const btn = $("r_btn"); btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      const res = await postForm(p);
+      if (res.ok) { $("reqForm").reset(); rPhoto = ""; $("r_update").hidden = false; $("r_remove").hidden = true;
+        say("r_out", "ok", type === "Remove" ? "Your removal request has been sent. The alumni office will process it shortly." : "Your update has been sent. It will appear once the alumni office approves it."); }
+      else say("r_out", "err", memberError(res.error));
+    } catch (err) { say("r_out", "err", "Sorry, something went wrong. Please check your connection and try again."); }
+    finally { btn.disabled = false; btn.textContent = "Send request"; }
+  });
+}
+
+// ---------- Community strip: newest members + batch leaderboard ----------
+function renderCommunity() {
+  if (!PEOPLE.length) { $("community").hidden = true; return; }
+  $("community").hidden = false;
+  const nw = $("newest"); nw.innerHTML = "";
+  [...PEOPLE].sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 6).forEach((a) => {
+    const d = el("div", "nm");
+    const av = el("div", "av " + ["", "g", "o"][a.name.length % 3], initials(a.name));
+    if (a.hasPhoto) av.dataset.pid = a.id;
+    d.appendChild(av); d.appendChild(el("span", null, a.name)); nw.appendChild(d);
+  });
+  loadPhotos(nw);
+  const counts = {};
+  ALUMNI.forEach((a) => { if (!/^Other/.test(a.session)) { const k = (a.programme === "PhD" ? "PhD " + a.session.replace("Admitted ", "") : PROGRAMMES[a.programme].label + " " + a.session); counts[k] = (counts[k] || 0) + 1; } });
+  const top = Object.entries(counts).sort((x, y) => y[1] - x[1]).slice(0, 5);
+  const max = top.length ? top[0][1] : 1;
+  const lb = $("leaders"); lb.innerHTML = "";
+  top.forEach(([k, n]) => {
+    const r = el("div", "lb-row"); r.appendChild(el("span", null, k));
+    const bar = el("div", "lb-bar"); const fill = el("span"); fill.style.width = Math.round((n / max) * 100) + "%"; bar.appendChild(fill); r.appendChild(bar);
+    r.appendChild(el("b", null, String(n))); lb.appendChild(r);
+  });
+}
+loadNotices(); loadJobs(); loadMentors();
 
 // ---------- Voices of our alumni ----------
 {
@@ -3274,10 +3597,12 @@ loadDirectory();
 
 // ---------- Admin panel (#admin) ----------
 {
-  const STATUS = { No: "Provisional", Yes: "Approved", Spam: "Spam" };
+  const STATUS = { No: "Provisional", Yes: "Approved", Spam: "Spam", Removed: "Removed" };
+  let adminReqs = [], adminNotices = [], adminJobs = [], adminMreqs = [];
+  function keepLists(out) { adminReqs = out.requests || []; adminNotices = out.notices || []; adminJobs = out.jobs || []; adminMreqs = out.mreqs || []; }
   let adminKey = "", adminRows = [], adminTab = "No", adminMsgs = [], adminView = "reg";
   document.querySelectorAll("#admSwitch button").forEach((b) => b.addEventListener("click", () => {
-    adminView = b.dataset.v; adminTab = "No";
+    adminView = b.dataset.v; adminTab = adminView === "notice" ? "Yes" : "No";
     document.querySelectorAll("#admSwitch button").forEach((x) => x.className = "btn small" + (x === b ? "" : " outline"));
     renderAdmin();
   }));
@@ -3314,7 +3639,7 @@ loadDirectory();
     try {
       const out = await adminCall({ action: "admin_list" });
       if (!out.ok) { signedOut(authText(out.auth)); return; }
-      adminRows = out.rows || []; adminMsgs = out.messages || [];
+      adminRows = out.rows || []; adminMsgs = out.messages || []; keepLists(out);
       $("admLogin").hidden = true; $("admPanel").hidden = false;
       renderAdmin();
     } catch (e) { $("admList").innerHTML = ""; $("admList").appendChild(el("div", "empty", "Could not reach the database. Check your connection and press Refresh.")); }
@@ -3357,8 +3682,137 @@ loadDirectory();
     });
   }
 
+  // Generic status tabs + list for the extra boards
+  function statusTabs(items, getStatus, labels) {
+    const tabs = $("admTabs"); tabs.innerHTML = "";
+    Object.keys(labels).concat(["All"]).forEach((k) => {
+      const n = k === "All" ? items.length : items.filter((x) => getStatus(x) === k).length;
+      const b = el("button", "tab", (k === "All" ? "All" : labels[k]) + " ");
+      b.type = "button"; b.setAttribute("aria-selected", k === adminTab ? "true" : "false");
+      b.appendChild(el("span", "c", "(" + n + ")"));
+      b.addEventListener("click", () => { adminTab = k; renderAdmin(); });
+      tabs.appendChild(b);
+    });
+    const q = $("admSearch").value.trim().toLowerCase();
+    return items.filter((x) => adminTab === "All" || getStatus(x) === adminTab).filter((x) => !q || JSON.stringify(x).toLowerCase().includes(q));
+  }
+  function actBtn(label, cls, fn) {
+    const b = el("button", "btn small " + cls, label); b.type = "button";
+    b.addEventListener("click", async () => {
+      b.disabled = true; const old = b.textContent; b.textContent = "Saving…";
+      try { const o = await fn(); if (!o.ok) { if (o.auth) { signedOut(authText(o.auth)); return; } throw 0; } renderAdmin(); }
+      catch (e) { b.disabled = false; b.textContent = "Failed – try again"; }
+    });
+    return b;
+  }
+  function line(card, k, v) { if (!v) return; const d = el("div"); d.appendChild(el("b", null, k + ": ")); d.appendChild(document.createTextNode(v)); card.appendChild(d); }
+
+  const FIELD = { jobtitle: "Job title", org: "Organisation", sector: "Sector", city: "City", country: "Country", linkedin: "LinkedIn", directory: "Show in directory", photo_show: "Show photo", mentor_list: "Mentor listing" };
+  function renderRequests() {
+    const rows = statusTabs(adminReqs, (r) => r.status, { No: "Waiting", Yes: "Applied", Rejected: "Rejected" });
+    const list = $("admList"); list.innerHTML = "";
+    if (!rows.length) { list.appendChild(el("div", "empty", adminTab === "No" ? "No update or removal requests waiting." : "Nothing here.")); return; }
+    rows.forEach((r) => {
+      const card = el("div", "adm-item st-" + (r.status === "No" ? "No" : r.status === "Yes" ? "Yes" : "Spam"));
+      if (r.hasPhoto && /^data:image\/jpeg;base64,/.test(r.photo)) { const box = el("div", "adm-photo"); const im = new Image(); im.src = r.photo; im.alt = "New photo"; box.appendChild(im); card.appendChild(box); }
+      const h = el("h4", null, r.name); h.appendChild(el("span", "badge st-" + (r.type === "Remove" ? "Spam" : "No"), r.type === "Remove" ? "Removal request" : "Update request")); card.appendChild(h);
+      card.appendChild(el("div", "adm-when", r.when + " · " + r.email));
+      const diff = el("div", "req-diff");
+      if (r.type === "Remove") line(diff, "Reason", r.reason || "(none given)");
+      else {
+        Object.entries(r.changes || {}).forEach(([k, v]) => {
+          const d = el("div"); d.appendChild(el("b", null, (FIELD[k] || k) + ": "));
+          const old = r.current ? r.current[k] : ""; if (old) { d.appendChild(el("del", null, old)); d.appendChild(document.createTextNode(" → ")); }
+          d.appendChild(el("ins", null, v)); diff.appendChild(d);
+        });
+        if (r.hasPhoto) line(diff, "Photo", "New photo uploaded (shown on the right)");
+      }
+      card.appendChild(diff);
+      if (r.status === "No") {
+        const act = el("div", "adm-actions");
+        act.appendChild(actBtn(r.type === "Remove" ? "Approve removal" : "Apply update", "", async () => { const o = await adminCall({ action: "admin_request", id: r.id, decision: "approve" }); if (o.ok) r.status = "Yes"; return o; }));
+        act.appendChild(actBtn("Reject", "grey", async () => { const o = await adminCall({ action: "admin_request", id: r.id, decision: "reject" }); if (o.ok) r.status = "Rejected"; return o; }));
+        card.appendChild(act);
+      }
+      list.appendChild(card);
+    });
+  }
+
+  function renderNotices() {
+    const rows = statusTabs(adminNotices, (n) => n.Status, { Yes: "Published", No: "Hidden" });
+    const list = $("admList"); list.innerHTML = "";
+    const form = el("form", "adm-item st-Yes"); form.noValidate = true;
+    form.innerHTML = '<h4>Post a new notice</h4><div class="row" style="margin-top:10px">' +
+      '<div class="full"><label for="nt_t">Title *</label><input type="text" id="nt_t" maxlength="150"></div>' +
+      '<div><label for="nt_c">Category</label><select id="nt_c"><option>News</option><option>Event</option><option>Seminar</option><option>Scholarship</option><option>Job</option><option>Achievement</option></select></div>' +
+      '<div><label for="nt_e">Show until (optional)</label><input type="date" id="nt_e"></div>' +
+      '<div class="full"><label for="nt_b">Text</label><textarea id="nt_b" maxlength="1500"></textarea></div>' +
+      '<div class="full"><label for="nt_l">Link (optional, https://)</label><input type="url" id="nt_l" maxlength="300"></div></div>' +
+      '<div style="margin-top:12px"><button class="btn small" type="submit">Publish notice</button></div><div class="msg" id="nt_o" role="status"></div>';
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const g = (id) => $(id).value.trim();
+      if (!g("nt_t")) { say("nt_o", "err", "Please add a title."); return; }
+      if (g("nt_l") && !/^https:\/\//i.test(g("nt_l"))) { say("nt_o", "err", "The link must start with https://"); return; }
+      say("nt_o", "ok", "Publishing…");
+      try {
+        const o = await adminCall({ action: "admin_notice_add", title: g("nt_t"), category: g("nt_c"), expires: g("nt_e"), body: g("nt_b"), link: g("nt_l") });
+        if (!o.ok) { if (o.auth) { signedOut(authText(o.auth)); return; } throw 0; }
+        await loadAdmin(); adminView = "notice"; renderAdmin(); loadNotices();
+      } catch (err) { say("nt_o", "err", "Could not publish. Please try again."); }
+    });
+    list.appendChild(form);
+    rows.forEach((n) => {
+      const card = el("div", "adm-item st-" + (n.Status === "Yes" ? "Yes" : "No"));
+      const h = el("h4", null, n.Title); h.appendChild(el("span", "badge st-" + (n.Status === "Yes" ? "Yes" : "No"), n.Status === "Yes" ? "Published" : "Hidden")); card.appendChild(h);
+      card.appendChild(el("div", "adm-when", [n.when, n.Category, n.Expires ? "shown until " + n.Expires : ""].filter(Boolean).join(" · ")));
+      if (n.Body) { const p = el("p", null, n.Body); p.style.cssText = "margin:8px 0;white-space:pre-line"; card.appendChild(p); }
+      const act = el("div", "adm-actions");
+      const to = n.Status === "Yes" ? "No" : "Yes";
+      act.appendChild(actBtn(to === "No" ? "Hide from website" : "Publish again", to === "No" ? "outline" : "", async () => { const o = await adminCall({ action: "admin_tab_set", tab: "Notices", id: n.Timestamp, status: to }); if (o.ok) { n.Status = to; loadNotices(); } return o; }));
+      card.appendChild(act); list.appendChild(card);
+    });
+  }
+
+  function renderJobs() {
+    const rows = statusTabs(adminJobs, (j) => j.Status, { No: "Waiting", Yes: "Published", Spam: "Spam" });
+    const list = $("admList"); list.innerHTML = "";
+    if (!rows.length) { list.appendChild(el("div", "empty", adminTab === "No" ? "No job posts waiting for approval." : "Nothing here.")); return; }
+    rows.forEach((j) => {
+      const card = el("div", "adm-item st-" + (j.Status === "Yes" ? "Yes" : j.Status === "Spam" ? "Spam" : "No"));
+      const h = el("h4", null, j.Title + " — " + j.Organisation); h.appendChild(el("span", "badge", j.Kind)); card.appendChild(h);
+      card.appendChild(el("div", "adm-when", j.when + " · posted by " + j["Posted By"] + " (" + j.Email + ")"));
+      const meta = el("div", "adm-meta"); line(meta, "Location", j.Location); line(meta, "Deadline", j.Deadline); line(meta, "How to apply", j["How to Apply"]); line(meta, "Details", j.Details); card.appendChild(meta);
+      const act = el("div", "adm-actions");
+      const set = (st) => async () => { const o = await adminCall({ action: "admin_tab_set", tab: "Jobs", id: j.Timestamp, status: st }); if (o.ok) { j.Status = st; loadJobs(); } return o; };
+      if (j.Status !== "Yes") act.appendChild(actBtn("Publish", "", set("Yes")));
+      if (j.Status !== "No") act.appendChild(actBtn(j.Status === "Yes" ? "Hide" : "Back to waiting", "outline", set("No")));
+      if (j.Status !== "Spam") act.appendChild(actBtn("Mark as spam", "grey", set("Spam")));
+      card.appendChild(act); list.appendChild(card);
+    });
+  }
+
+  function renderMreqs() {
+    const rows = statusTabs(adminMreqs, (m) => m.Status, { No: "New", Done: "Done" });
+    const list = $("admList"); list.innerHTML = "";
+    if (!rows.length) { list.appendChild(el("div", "empty", adminTab === "No" ? "No new mentorship requests." : "Nothing here.")); return; }
+    rows.forEach((m) => {
+      const card = el("div", "adm-item st-" + (m.Status === "Done" ? "Yes" : "No"));
+      card.appendChild(el("h4", null, m["Student Name"] + " → " + m["Mentor Name"]));
+      card.appendChild(el("div", "adm-when", m.when));
+      const meta = el("div", "adm-meta"); line(meta, "Student contact", m.Contact); line(meta, "Programme", m.Programme); line(meta, "Message", m.Message); card.appendChild(meta);
+      const hint = el("p", "hint", "Contact the mentor (their details are in the Registrations tab), then mark this as done."); card.appendChild(hint);
+      if (m.Status !== "Done") { const act = el("div", "adm-actions"); act.appendChild(actBtn("Mark as done", "", async () => { const o = await adminCall({ action: "admin_tab_set", tab: "MentorRequests", id: m.Timestamp, status: "Done" }); if (o.ok) m.Status = "Done"; return o; })); card.appendChild(act); }
+      list.appendChild(card);
+    });
+  }
+
   function renderAdmin() {
     if (adminView === "msg") { renderMessages(); return; }
+    if (adminView === "req") { renderRequests(); return; }
+    if (adminView === "notice") { renderNotices(); return; }
+    if (adminView === "job") { renderJobs(); return; }
+    if (adminView === "mreq") { renderMreqs(); return; }
     const tabs = $("admTabs"); tabs.innerHTML = "";
     ["No", "Yes", "Spam", "All"].forEach((k) => {
       const n = k === "All" ? adminRows.length : adminRows.filter((r) => r.Approved === k).length;
@@ -3397,7 +3851,7 @@ loadDirectory();
       const degrees = [r["BS Session"] && "BS " + r["BS Session"], r["MS/M.Phil. Session"] && "MS/M.Phil. " + r["MS/M.Phil. Session"], r["PhD Admission"] && "PhD " + r["PhD Admission"]].filter(Boolean).join(" · ");
       [["Degrees", degrees], ["Roll no.", r["Roll No"]], ["Supervisor", r.Supervisor], ["Email", r.Email], ["Phone", r.Phone],
        ["Position", [r["Job Title"], r.Organisation].filter(Boolean).join(", ")], ["Sector", r.Sector], ["Location", [r.City, r.Country].filter(Boolean).join(", ")],
-       ["Wants to help with", r.Involvement], ["Message", r.Message], ["Referee", [r["Vouched By"], r["Voucher Email"]].filter(Boolean).join(", ")], ["Show in directory", r["Show in Directory"]], ["Photo", r.hasPhoto ? (r["Show Photo"] === "Yes" ? "Uploaded, may be shown publicly" : "Uploaded, not to be shown publicly") : ""]].forEach(([k, v]) => {
+       ["Wants to help with", r.Involvement], ["Message", r.Message], ["Referee", [r["Vouched By"], r["Voucher Email"]].filter(Boolean).join(", ")], ["Show in directory", r["Show in Directory"]], ["Listed as mentor", r["Mentor Listing"]], ["Photo", r.hasPhoto ? (r["Show Photo"] === "Yes" ? "Uploaded, may be shown publicly" : "Uploaded, not to be shown publicly") : ""]].forEach(([k, v]) => {
         if (!v) return; const d = el("div"); d.appendChild(el("b", null, k + ": ")); d.appendChild(document.createTextNode(v)); meta.appendChild(d);
       });
       card.appendChild(meta);
@@ -3450,7 +3904,7 @@ loadDirectory();
       if (!out.ok) { signedOut(authText(out.auth)); return; }
       try { sessionStorage.setItem("ec_admin", adminKey); } catch (e2) {}
       $("admMsg").className = "msg";
-      adminRows = out.rows || []; adminMsgs = out.messages || []; $("admLogin").hidden = true; $("admPanel").hidden = false; adminTab = "No"; renderAdmin();
+      adminRows = out.rows || []; adminMsgs = out.messages || []; keepLists(out); $("admLogin").hidden = true; $("admPanel").hidden = false; adminTab = "No"; renderAdmin();
     } catch (err) { signedOut("Could not reach the database. Please try again."); }
   });
   $("admRefresh").addEventListener("click", loadAdmin);

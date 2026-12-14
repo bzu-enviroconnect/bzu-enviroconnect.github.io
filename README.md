@@ -53,6 +53,15 @@ Setup takes about 20 minutes.
 - In the admin panel, switch to **Messages** to **Publish**, **Hide**, or mark them as **Spam**. Only published messages appear on the website.
 - A message written in the registration form stays private unless you click **Feature message publicly** on an approved registration.
 
+## Notices, jobs, mentors and update requests (added Dec 2026)
+
+- **Notice board (#notices):** post from the admin panel's **Notices** tab (title, category, text, optional link and an end date). Hide a notice there at any time. Stored in the **Notices** tab of the Sheet.
+- **Jobs & internships (#jobs):** approved members post with their registered email + session; posts wait in **Jobs** until you publish, and disappear after their last date.
+- **Mentors (#mentors):** approved alumni who tick "List me publicly as a mentor" (registration) or ask for it (update request). Students send requests that reach only the admin panel's **Mentor requests** tab; you connect them.
+- **Update or remove my entry (#myentry):** approved members request changes; the admin panel's **Update requests** tab shows old → new and applies them with one click. Removal sets Approved = Removed and hides the person everywhere.
+- **Directory extras:** newest members and most connected batches are worked out automatically from approved entries.
+- After updating Code.gs, run **setup** once (adds the Mentor Listing column and the new tabs), then **Deploy → Manage deployments → Edit → New version**.
+
 ## Approving entries (admin only)
 
 New registrations are **not emailed**. Every registration arrives as **provisional** and is not shown publicly until it is approved.

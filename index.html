@@ -143,7 +143,7 @@
   .dir-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
   .tabs{display:flex;gap:6px;flex-wrap:wrap}
   .tab{border:1px solid var(--line);background:var(--white);border-radius:999px;padding:7px 15px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
-  .tab[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}
+  .map-tools .tab.on,.tab[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}
   .tab .c{opacity:.75;margin-left:4px}
   .search{flex:1;min-width:200px;padding:10px 12px;border:1px solid #c9d6cd;border-radius:9px;font:inherit;font-size:15px}
   details.session{background:var(--white);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
@@ -200,6 +200,30 @@
   .chip{display:inline-block;align-self:flex-start;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--green-light);color:var(--green-dark)}
   .chip.Event{background:#eef0ff;color:#2d2a86} .chip.Job,.chip.Internship{background:#fff4dc;color:#8a5a00} .chip.Scholarship{background:#fdecef;color:#8a1c3c}
   .post a.go{font-weight:600;font-size:14px}
+  /* Important announcements bar (top of page) */
+  .announce{background:linear-gradient(90deg,#8a1c3c,#b4372b);color:#fff;border-bottom:3px solid var(--gold)}
+  .announce .wrap{display:flex;flex-direction:column;gap:6px;padding-top:11px;padding-bottom:11px}
+  .ann{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;font-size:15px;line-height:1.45}
+  .ann .tag{background:var(--gold);color:#3a2500;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .ann b{font-weight:700}
+  .ann span.txt{flex:1;min-width:200px}
+  .ann a{color:#ffe7a8;font-weight:600;white-space:nowrap}
+  .ann-x{margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;font:inherit;font-size:13px;padding:2px 10px;cursor:pointer}
+  /* Notice board: high-contrast band right after the hero */
+  #notices{background:linear-gradient(135deg,var(--navy-dark),var(--navy));color:#fff}
+  #notices h2{color:#fff} #notices .sub{color:#d9dcf5} #notices .kicker{color:var(--gold)}
+  #notices .post{background:#fff;color:var(--ink);border-color:transparent;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  #notices .empty{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
+  .post.important{border:2px solid var(--gold) !important;box-shadow:0 0 0 4px rgba(212,160,63,.25),0 8px 24px rgba(0,0,0,.18)}
+  .chip.Important{background:#8a1c3c;color:#fff}
+  /* Alumni map */
+  .map-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .alumni-map{height:460px;border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;background:#eef2ef;position:relative;z-index:0}
+  @media(max-width:640px){.alumni-map{height:360px}}
+  .map-note{font-size:13px;color:var(--muted);margin:10px 0 0}
+  .pin{background:var(--green);color:#fff;border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px var(--sans);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .pin.abroad{background:var(--navy)}
+  .map-pop h4{margin:0 0 4px;font:600 15px var(--sans);color:var(--navy)} .map-pop ul{margin:4px 0 0;padding-left:18px;font-size:13px} .map-pop p{margin:0;font-size:13px}
   .mentor-req{margin-top:6px}
   .mentor-req summary{cursor:pointer;font-weight:600;color:var(--green-dark);font-size:14px}
   .mentor-req form{padding:14px 0 0;border:0;background:transparent}
@@ -268,10 +292,11 @@
       <span class="brand">BZU EnviroConnect<small>Alumni Network · Dept. of Environmental Sciences</small></span>
     </a>
     <div class="links">
+      <a href="#notices">Notices</a>
       <a href="#about">About</a>
       <a href="#register">Register</a>
       <a href="#directory">Directory</a>
-      <a href="#notices">Notices</a>
+      <a href="#map">Map</a>
       <a href="#jobs">Jobs</a>
       <a href="#mentors">Mentors</a>
       <a href="#voices">Voices</a>
@@ -280,6 +305,7 @@
     <a href="#register" class="btn small">Join now</a>
   </div>
 </nav>
+<div class="announce" id="announce" role="region" aria-label="Important announcements" hidden></div>
 
 <header class="hero" id="top">
   <div class="wrap">
@@ -301,6 +327,15 @@
     </div>
   </div>
 </header>
+
+<section id="notices">
+  <div class="wrap">
+    <p class="kicker">Notice board</p>
+    <h2>News, events and opportunities</h2>
+    <p class="sub">Announcements from the Department of Environmental Sciences for alumni and students: reunions, seminars, scholarships and news.</p>
+    <div class="feed" id="noticeList"><div class="empty">Loading notices…</div></div>
+  </div>
+</section>
 
 <section id="about">
   <div class="wrap">
@@ -456,12 +491,14 @@
   </div>
 </section>
 
-<section id="notices" class="alt">
+<section id="map" class="alt">
   <div class="wrap">
-    <p class="kicker">Notice board</p>
-    <h2>News, events and opportunities</h2>
-    <p class="sub">Announcements from the Department of Environmental Sciences for alumni and students: reunions, seminars, scholarships and news.</p>
-    <div class="feed" id="noticeList"><div class="empty">Loading notices…</div></div>
+    <p class="kicker">Alumni map</p>
+    <h2>Where our alumni are</h2>
+    <p class="sub">Approved alumni by current city. Tap a circle to see who is there. Only the city is shown, never an address.</p>
+    <div class="map-tools"><button type="button" class="tab on" data-view="all">All locations</button><button type="button" class="tab" data-view="pk">Pakistan</button><button type="button" class="tab" data-view="world">World</button></div>
+    <div id="alumniMap" class="alumni-map"><div class="empty">Loading map…</div></div>
+    <p class="map-note" id="mapNote"></p>
   </div>
 </section>
 
@@ -3345,7 +3382,7 @@ async function loadDirectory() {
     });
     const firstWithData = Object.keys(PROGRAMMES).find((p) => ALUMNI.some((a) => a.programme === p));
     if (firstWithData) activeProg = firstWithData;
-    renderTabs(); renderDirectory(); renderStats(out); renderCommunity();
+    renderTabs(); renderDirectory(); renderStats(out); renderCommunity(); maybeRenderMap();
   } catch (err) {
     clearTimeout(timer);
     $("dirBody").innerHTML = "";
@@ -3383,11 +3420,14 @@ async function loadNotices() {
   if (!CONFIG.SCRIPT_URL) { box.innerHTML = ""; box.appendChild(el("div", "empty", "Notices will appear here.")); return; }
   try {
     const res = await getJSON("notices"); box.innerHTML = "";
-    const list = res.notices || [];
+    const all = res.notices || [];
+    const isImp = (n) => String(n.category || "").toLowerCase() === "important";
+    const list = all.filter(isImp).concat(all.filter((n) => !isImp(n)));
+    renderAnnouncements(all.filter(isImp));
     if (!list.length) { box.appendChild(el("div", "empty", "No notices at the moment. Check back soon.")); return; }
     list.forEach((n) => {
-      const c = el("div", "post");
-      if (n.category) c.appendChild(el("span", "chip " + String(n.category).replace(/[^A-Za-z]/g, ""), n.category));
+      const c = el("div", "post" + (isImp(n) ? " important" : ""));
+      if (n.category) c.appendChild(el("span", "chip " + String(n.category).replace(/[^A-Za-z]/g, ""), isImp(n) ? "Important" : n.category));
       c.appendChild(el("h3", null, n.title));
       c.appendChild(el("div", "meta", n.date));
       if (n.body) c.appendChild(el("p", null, n.body));
@@ -3395,6 +3435,33 @@ async function loadNotices() {
       box.appendChild(c);
     });
   } catch (e) { box.innerHTML = ""; box.appendChild(el("div", "empty", "Notices could not be loaded right now.")); }
+}
+
+// Important notices also appear as a bar at the very top of the page.
+function renderAnnouncements(items) {
+  const bar = $("announce"); bar.innerHTML = "";
+  let closed = "";
+  try { closed = sessionStorage.getItem("annClosed") || ""; } catch (e) {}
+  const sig = items.map((n) => n.title + "|" + n.date).join("#");
+  if (!items.length || closed === sig) { bar.hidden = true; return; }
+  const w = el("div", "wrap");
+  items.slice(0, 3).forEach((n, i) => {
+    const r = el("div", "ann");
+    r.appendChild(el("span", "tag", "📢 Important"));
+    const t = el("span", "txt"); t.appendChild(el("b", null, n.title));
+    if (n.body) { const b = String(n.body).replace(/\s+/g, " "); t.appendChild(document.createTextNode(" — " + (b.length > 160 ? b.slice(0, 157) + "…" : b))); }
+    r.appendChild(t);
+    const a = el("a", null, "Details →");
+    if (/^https:\/\//i.test(n.link || "")) { a.href = n.link; a.target = "_blank"; a.rel = "noopener noreferrer"; } else a.href = "#notices";
+    r.appendChild(a);
+    if (i === 0) {
+      const x = el("button", "ann-x", "Close ✕"); x.type = "button"; x.setAttribute("aria-label", "Close announcements");
+      x.addEventListener("click", () => { bar.hidden = true; try { sessionStorage.setItem("annClosed", sig); } catch (e) {} });
+      r.appendChild(x);
+    }
+    w.appendChild(r);
+  });
+  bar.appendChild(w); bar.hidden = false;
 }
 
 // ---------- Jobs & internships ----------
@@ -3548,6 +3615,160 @@ function renderCommunity() {
     r.appendChild(el("b", null, String(n))); lb.appendChild(r);
   });
 }
+
+// ---------- Alumni map (Leaflet, loaded only when the map scrolls into view) ----------
+const MAP_COUNTRIES = Object.assign({"pakistan":[30,70],"china":[35,105],"saudi arabia":[25,45],"united arab emirates":[24,54],"qatar":[25.5,51.25],"oman":[21,57],"kuwait":[29.5,45.75],"bahrain":[26,50.55],"united kingdom":[54,-2],"united states":[38,-97],"canada":[60,-95],"australia":[-27,133],"germany":[51,9],"malaysia":[2.5,112.5],"south korea":[37,127.5],"japan":[36,138],"italy":[42.83,12.83],"france":[46,2],"netherlands":[52.5,5.75],"sweden":[62,15],"new zealand":[-41,174],"afghanistan":[33,65],"albania":[41,20],"algeria":[28,3],"argentina":[-34,-64],"armenia":[40,45],"austria":[47.33,13.33],"azerbaijan":[40.5,47.5],"bangladesh":[24,90],"belarus":[53,28],"belgium":[50.83,4],"bhutan":[27.5,90.5],"bosnia and herzegovina":[44,18],"brazil":[-10,-55],"brunei":[4.5,114.67],"bulgaria":[43,25],"cambodia":[13,105],"chile":[-30,-71],"colombia":[4,-72],"croatia":[45.17,15.5],"cyprus":[35,33],"czech republic":[49.75,15.5],"denmark":[56,10],"egypt":[27,30],"estonia":[59,26],"ethiopia":[8,38],"finland":[64,26],"georgia":[42,43.5],"ghana":[8,-2],"greece":[39,22],"hong kong":[22.27,114.19],"hungary":[47,20],"iceland":[65,-18],"india":[20,77],"indonesia":[-5,120],"iran":[32,53],"iraq":[33,44],"ireland":[53,-8],"jordan":[31,36],"kazakhstan":[48,68],"kenya":[1,38],"kyrgyzstan":[41,75],"latvia":[57,25],"lebanon":[33.83,35.83],"libya":[25,17],"lithuania":[56,24],"luxembourg":[49.75,6.17],"maldives":[3.25,73],"malta":[35.83,14.58],"mauritius":[-20.28,57.55],"mexico":[23,-102],"mongolia":[46,105],"morocco":[32,-5],"myanmar":[22,98],"nepal":[28,84],"nigeria":[10,8],"norway":[62,10],"philippines":[13,122],"poland":[52,20],"portugal":[39.5,-8],"romania":[46,25],"russia":[60,100],"singapore":[1.37,103.8],"slovakia":[48.67,19.5],"slovenia":[46.12,14.82],"south africa":[-29,24],"spain":[40,-4],"sri lanka":[7,81],"sudan":[15,30],"switzerland":[47,8],"syria":[35,38],"taiwan":[23.5,121],"tajikistan":[39,71],"tanzania":[-6,35],"thailand":[15,100],"tunisia":[34,9],"turkmenistan":[40,60],"uganda":[1,32],"ukraine":[49,32],"uzbekistan":[41,64],"vietnam":[16.17,107.83],"yemen":[15,48]}, { "türkiye": [39, 35] });
+// [display name, country, lat, lng]; extra spellings in MAP_ALIASES
+const MAP_CITIES = [
+ ["Multan","pakistan",30.20,71.47],["Lahore","pakistan",31.55,74.34],["Karachi","pakistan",24.86,67.01],["Islamabad","pakistan",33.69,73.05],
+ ["Rawalpindi","pakistan",33.60,73.04],["Faisalabad","pakistan",31.42,73.08],["Peshawar","pakistan",34.01,71.58],["Quetta","pakistan",30.18,66.98],
+ ["Hyderabad","pakistan",25.40,68.37],["Gujranwala","pakistan",32.16,74.19],["Sialkot","pakistan",32.49,74.53],["Bahawalpur","pakistan",29.40,71.68],
+ ["Sargodha","pakistan",32.08,72.67],["Sukkur","pakistan",27.70,68.86],["Larkana","pakistan",27.56,68.21],["Sheikhupura","pakistan",31.71,73.99],
+ ["Rahim Yar Khan","pakistan",28.42,70.30],["Jhang","pakistan",31.27,72.32],["Dera Ghazi Khan","pakistan",30.06,70.63],["Gujrat","pakistan",32.57,74.08],
+ ["Sahiwal","pakistan",30.66,73.10],["Wah Cantt","pakistan",33.77,72.75],["Kasur","pakistan",31.12,74.45],["Okara","pakistan",30.81,73.45],
+ ["Chiniot","pakistan",31.72,72.98],["Mardan","pakistan",34.20,72.04],["Abbottabad","pakistan",34.15,73.21],["Swat","pakistan",34.78,72.36],
+ ["Nawabshah","pakistan",26.24,68.41],["Mirpur Khas","pakistan",25.53,69.01],["Muzaffargarh","pakistan",30.07,71.19],["Khanewal","pakistan",30.30,71.93],
+ ["Vehari","pakistan",30.04,72.35],["Burewala","pakistan",30.17,72.65],["Mian Channu","pakistan",30.44,72.35],["Kot Addu","pakistan",30.47,70.97],
+ ["Layyah","pakistan",30.96,70.94],["Bhakkar","pakistan",31.63,71.06],["Lodhran","pakistan",29.54,71.63],["Alipur","pakistan",29.38,70.91],
+ ["Jampur","pakistan",29.64,70.59],["Rajanpur","pakistan",29.10,70.33],["Taunsa","pakistan",30.70,70.66],["Shujabad","pakistan",29.88,71.30],
+ ["Jalalpur Pirwala","pakistan",29.51,71.22],["Kabirwala","pakistan",30.40,71.87],["Pakpattan","pakistan",30.34,73.39],["Bahawalnagar","pakistan",29.99,73.25],
+ ["Hasilpur","pakistan",29.69,72.55],["Ahmedpur East","pakistan",29.14,71.26],["Khanpur","pakistan",28.65,70.66],["Sadiqabad","pakistan",28.31,70.13],
+ ["Liaquatpur","pakistan",28.93,70.95],["Toba Tek Singh","pakistan",30.97,72.48],["Gojra","pakistan",31.15,72.69],["Mianwali","pakistan",32.58,71.54],
+ ["Khushab","pakistan",32.30,72.35],["Jhelum","pakistan",32.94,73.73],["Chakwal","pakistan",32.93,72.86],["Attock","pakistan",33.77,72.36],
+ ["Narowal","pakistan",32.10,74.87],["Hafizabad","pakistan",32.07,73.69],["Mandi Bahauddin","pakistan",32.58,73.49],["Nankana Sahib","pakistan",31.45,73.71],
+ ["Chichawatni","pakistan",30.53,72.69],["Arifwala","pakistan",30.29,73.07],["Dera Ismail Khan","pakistan",31.83,70.90],["Bannu","pakistan",32.99,70.60],
+ ["Kohat","pakistan",33.58,71.44],["Muzaffarabad","pakistan",34.37,73.47],["Mirpur","pakistan",33.15,73.75],["Gilgit","pakistan",35.92,74.31],
+ ["Skardu","pakistan",35.30,75.63],["Gwadar","pakistan",25.13,62.32],["Turbat","pakistan",26.00,63.05],["Thatta","pakistan",24.75,67.92],
+ ["Jacobabad","pakistan",28.28,68.44],["Daska","pakistan",32.32,74.35],["Pattoki","pakistan",31.02,73.85],["Murree","pakistan",33.91,73.39],
+ ["Taxila","pakistan",33.75,72.79],["Haripur","pakistan",33.99,72.93],["Nowshera","pakistan",34.02,71.97],["Charsadda","pakistan",34.15,71.73],
+ ["Kharian","pakistan",32.81,73.86],["Lalamusa","pakistan",32.70,73.96],["Wazirabad","pakistan",32.44,74.12],["Chishtian","pakistan",29.80,72.86],
+ ["Fort Abbas","pakistan",29.19,72.85],["Dunyapur","pakistan",29.80,71.74],["Mailsi","pakistan",29.80,72.17],["Tulamba","pakistan",30.52,72.24],
+ ["Karor Lal Esan","pakistan",31.22,70.95],["Jatoi","pakistan",29.52,70.85],["Kot Mithan","pakistan",28.95,70.37],["Chowk Azam","pakistan",31.08,71.21],
+ ["London","united kingdom",51.51,-0.13],["Manchester","united kingdom",53.48,-2.24],["Birmingham","united kingdom",52.49,-1.89],["Glasgow","united kingdom",55.86,-4.25],
+ ["Edinburgh","united kingdom",55.95,-3.19],["Leeds","united kingdom",53.80,-1.55],["Paris","france",48.86,2.35],["Shanghai","china",31.23,121.47],
+ ["Beijing","china",39.90,116.40],["Hefei","china",31.82,117.23],["Nanjing","china",32.06,118.80],["Wuhan","china",30.59,114.31],
+ ["Hangzhou","china",30.27,120.16],["Guangzhou","china",23.13,113.26],["Shenzhen","china",22.54,114.06],["Chengdu","china",30.57,104.07],
+ ["Xi'an","china",34.34,108.94],["Zhengzhou","china",34.75,113.63],["Tongren","china",27.72,109.19],["Changsha","china",28.23,112.94],
+ ["Harbin","china",45.80,126.53],["Lanzhou","china",36.06,103.83],["Kunming","china",25.04,102.71],["Qingdao","china",36.07,120.38],
+ ["Tianjin","china",39.13,117.20],["Hong Kong","hong kong",22.32,114.17],["Singapore","singapore",1.35,103.82],["Kuala Lumpur","malaysia",3.14,101.69],
+ ["Dubai","united arab emirates",25.20,55.27],["Abu Dhabi","united arab emirates",24.45,54.38],["Sharjah","united arab emirates",25.35,55.42],
+ ["Riyadh","saudi arabia",24.71,46.68],["Jeddah","saudi arabia",21.49,39.19],["Dammam","saudi arabia",26.43,50.10],["Al Aflaj","saudi arabia",22.30,46.73],
+ ["Makkah","saudi arabia",21.39,39.86],["Madinah","saudi arabia",24.47,39.61],["Doha","qatar",25.29,51.53],["Muscat","oman",23.59,58.41],
+ ["Kuwait City","kuwait",29.38,47.99],["Manama","bahrain",26.23,50.59],["Istanbul","türkiye",41.01,28.98],["Ankara","türkiye",39.93,32.86],
+ ["Berlin","germany",52.52,13.40],["Munich","germany",48.14,11.58],["Toronto","canada",43.65,-79.38],["Vancouver","canada",49.28,-123.12],
+ ["Montreal","canada",45.50,-73.57],["New York","united states",40.71,-74.01],["Sydney","australia",-33.87,151.21],["Melbourne","australia",-37.81,144.96],
+ ["Brisbane","australia",-27.47,153.03],["Perth","australia",-31.95,115.86],["Adelaide","australia",-34.93,138.60],["Seoul","south korea",37.57,126.98],
+ ["Tokyo","japan",35.68,139.69],["Rome","italy",41.90,12.50],["Milan","italy",45.46,9.19],["Amsterdam","netherlands",52.37,4.90],
+ ["Stockholm","sweden",59.33,18.07],["Auckland","new zealand",-36.85,174.76],["Wellington","new zealand",-41.29,174.78]
+];
+const MAP_ALIASES = { dgkhan: "deraghazikhan", dgk: "deraghazikhan", dikhan: "deraismailkhan", ryk: "rahimyarkhan", wah: "wahcantt", wahcant: "wahcantt",
+  mzg: "muzaffargarh", tts: "tobateksingh", mianchannu: "mianchannu", mianchanu: "mianchannu", kotadu: "kotaddu", alipur: "alipur",
+  mecca: "makkah", makkah: "makkah", medina: "madinah", kualalumpur: "kualalumpur", kl: "kualalumpur", newyorkcity: "newyork", nyc: "newyork",
+  xian: "xian", aflaj: "alaflaj", laylaaflaj: "alaflaj", isb: "islamabad", lhr: "lahore", khi: "karachi", fsd: "faisalabad", rwp: "rawalpindi" };
+const normPlace = (x) => String(x || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/\b(city|district|tehsil|division|cantt?|cantonment)\b/g, "").replace(/[^a-z]/g, "");
+const CITY_INDEX = {};
+MAP_CITIES.forEach((c) => { const k = normPlace(c[0]); (CITY_INDEX[k] = CITY_INDEX[k] || []).push(c); });
+CITY_INDEX["wahcantt"] = CITY_INDEX["wah"]; // "Wah Cantt" normalises to "wah"
+function editDist(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function findCity(raw, ctry) {
+  const parts = String(raw || "").split(/[,/(]/).map((x) => x.trim()).filter(Boolean);
+  for (const part of parts) {
+    let k = normPlace(part); if (!k) continue;
+    k = MAP_ALIASES[k] || k;
+    let hits = CITY_INDEX[k];
+    if (!hits && k.length >= 5) {
+      const near = Object.keys(CITY_INDEX).filter((c) => editDist(c, k) <= (k.length >= 8 ? 2 : 1));
+      if (near.length === 1) hits = CITY_INDEX[near[0]];
+    }
+    if (hits) return hits.find((h) => h[1] === ctry) || hits[0];
+  }
+  return null;
+}
+function placeOf(a) {
+  const ctry = countryKey(a.country);
+  const c = findCity(a.city, ctry);
+  if (c) return { key: c[0] + "|" + c[1], label: c[0], ctry: c[1], ll: [c[2], c[3]] };
+  // A country named inside the city text ("Hefei, China") wins over the dropdown.
+  const inCity = String(a.city || "").split(/[,/(]/).map((x) => countryKey(x.replace(/\)/g, ""))).find((x) => MAP_COUNTRIES[x]);
+  const k = inCity || ctry;
+  if (k && k !== "pakistan" && MAP_COUNTRIES[k]) return { key: "country|" + k, label: titleCase(k), ctry: k, ll: MAP_COUNTRIES[k], countryOnly: true };
+  return null;
+}
+function titleCase(x) { return String(x).replace(/\b[a-z]/g, (m) => m.toUpperCase()); }
+
+let MAP = null, MAP_LAYER = null, MAP_BOUNDS = {};
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  return new Promise((ok, bad) => {
+    const css = document.createElement("link"); css.rel = "stylesheet";
+    css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+    css.integrity = "sha512-Zcn6bjR/8RZbLEpLIeOwNtzREBAJnUKESxces60Mpoj+2okopSAcSUIUOseddDm0cxnGQzxIR7vJgsLZbdLE3w=="; css.crossOrigin = "anonymous";
+    document.head.appendChild(css);
+    const js = document.createElement("script");
+    js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+    js.integrity = "sha512-BwHfrr4c9kmRkLw6iXFdzcdWV/PGkVgiIyIWLLlTSXzWQzxuSg4DiQUCpauz/EWjgk5TYQqX/kvn9pG1NpYfqg=="; js.crossOrigin = "anonymous";
+    js.onload = ok; js.onerror = bad; document.head.appendChild(js);
+  });
+}
+async function renderMap() {
+  const box = $("alumniMap");
+  if (!PEOPLE.length) { box.innerHTML = ""; box.appendChild(el("div", "empty", "The map will appear once alumni are approved.")); return; }
+  try { await loadLeaflet(); } catch (e) { box.innerHTML = ""; box.appendChild(el("div", "empty", "The map could not be loaded right now. Please refresh the page.")); return; }
+  const groups = {}; let unplaced = 0;
+  PEOPLE.forEach((a) => {
+    const p = placeOf(a);
+    if (!p) { unplaced++; return; }
+    (groups[p.key] = groups[p.key] || Object.assign(p, { people: [] })).people.push(a);
+  });
+  if (!MAP) {
+    box.innerHTML = "";
+    MAP = L.map(box, { scrollWheelZoom: false, worldCopyJump: true, minZoom: 2 });
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+      subdomains: "abcd", maxZoom: 12,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+    }).addTo(MAP);
+  }
+  if (MAP_LAYER) MAP_LAYER.remove();
+  MAP_LAYER = L.layerGroup().addTo(MAP);
+  const all = [], pk = [], world = [];
+  Object.values(groups).sort((x, y) => x.people.length - y.people.length).forEach((g) => {
+    const n = g.people.length, size = Math.round(26 + Math.min(30, Math.sqrt(n) * 6));
+    const icon = L.divIcon({ className: "", html: '<div class="pin' + (g.ctry === "pakistan" ? "" : " abroad") + '" style="width:' + size + 'px;height:' + size + 'px">' + n + "</div>", iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+    const pop = el("div", "map-pop");
+    pop.appendChild(el("h4", null, g.label + (g.countryOnly ? "" : g.ctry === "pakistan" ? "" : ", " + titleCase(g.ctry))));
+    pop.appendChild(el("p", null, n + (n === 1 ? " alumnus" : " alumni") + (g.countryOnly ? " (city not on the map)" : "")));
+    const ul = el("ul"); g.people.slice(0, 8).forEach((a) => ul.appendChild(el("li", null, a.name))); pop.appendChild(ul);
+    if (n > 8) pop.appendChild(el("p", null, "and " + (n - 8) + " more. See the directory."));
+    L.marker(g.ll, { icon, title: g.label + ": " + n, riseOnHover: true, zIndexOffset: n * 100 }).bindPopup(pop).addTo(MAP_LAYER);
+    all.push(g.ll); (g.ctry === "pakistan" ? pk : world).push(g.ll);
+  });
+  MAP_BOUNDS = { all, pk: pk.length ? pk : [[24, 61], [37, 77]], world: [[-45, -120], [62, 150]] };
+  showMapView(document.querySelector(".map-tools .tab.on")?.dataset.view || "all");
+  const placed = PEOPLE.length - unplaced;
+  $("mapNote").textContent = placed + " of " + PEOPLE.length + " approved alumni shown in " + Object.keys(groups).length + " places." +
+    (unplaced ? " " + unplaced + " could not be placed because the city was not recognised." : "") + " Green: Pakistan. Indigo: abroad.";
+}
+function showMapView(v) {
+  if (!MAP) return;
+  document.querySelectorAll(".map-tools .tab").forEach((b) => b.classList.toggle("on", b.dataset.view === v));
+  const pts = MAP_BOUNDS[v] || MAP_BOUNDS.all;
+  if (!pts || !pts.length) { MAP.setView([30, 70], 4); return; }
+  if (pts.length === 1) MAP.setView(pts[0], 7); else MAP.fitBounds(L.latLngBounds(pts).pad(0.15), { maxZoom: 8 });
+}
+document.querySelectorAll(".map-tools .tab").forEach((b) => b.addEventListener("click", () => showMapView(b.dataset.view)));
+let MAP_WANTED = false;
+function maybeRenderMap() { if (MAP_WANTED && PEOPLE.length) renderMap(); }
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { MAP_WANTED = true; io.disconnect(); maybeRenderMap(); } }, { rootMargin: "300px" });
+  io.observe($("alumniMap"));
+} else { MAP_WANTED = true; }
 loadNotices(); loadJobs(); loadMentors();
 
 // ---------- Voices of our alumni ----------
@@ -3751,7 +3972,7 @@ loadNotices(); loadJobs(); loadMentors();
     const form = el("form", "adm-item st-Yes"); form.noValidate = true;
     form.innerHTML = '<h4>Post a new notice</h4><div class="row" style="margin-top:10px">' +
       '<div class="full"><label for="nt_t">Title *</label><input type="text" id="nt_t" maxlength="150"></div>' +
-      '<div><label for="nt_c">Category</label><select id="nt_c"><option>News</option><option>Event</option><option>Seminar</option><option>Scholarship</option><option>Job</option><option>Achievement</option></select></div>' +
+      '<div><label for="nt_c">Category</label><select id="nt_c"><option value="Important">Important: show as top banner</option><option selected>News</option><option>Event</option><option>Seminar</option><option>Scholarship</option><option>Job</option><option>Achievement</option></select></div>' +
       '<div><label for="nt_e">Show until (optional)</label><input type="date" id="nt_e"></div>' +
       '<div class="full"><label for="nt_b">Text</label><textarea id="nt_b" maxlength="1500"></textarea></div>' +
       '<div class="full"><label for="nt_l">Link (optional, https://)</label><input type="url" id="nt_l" maxlength="300"></div></div>' +

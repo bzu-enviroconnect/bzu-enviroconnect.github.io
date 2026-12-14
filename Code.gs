@@ -158,6 +158,8 @@ function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 function norm_(s) { return String(s || '').trim().toLowerCase(); }
+/** Pakistani and international numbers compared by their last 10 digits: 0333-5475212, +92 333 5475212 and 923335475212 match. */
+function phoneKey_(s) { const d = String(s || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; }
 function tsId_(v) { return String(v instanceof Date ? v.getTime() : v); }
 
 /** "2010-14" -> [2010, 2014]; "Admitted 2025" -> [2025, 2025]; otherwise null */
@@ -210,6 +212,15 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    // One entry per email and per WhatsApp/phone number (entries marked Spam or Removed don't count)
+    const all = sh.getDataRange().getValues(), hd = all[0], c = (n) => hd.indexOf(n);
+    const em = norm_(p.email), ph = phoneKey_(p.phone);
+    for (let i = 1; i < all.length; i++) {
+      const r = all[i], st = r[c('Approved')];
+      if (!r[c('Full Name')] || st === 'Spam' || st === 'Removed') continue;
+      const sameEmail = em && norm_(r[c('Email')]) === em, samePhone = ph && phoneKey_(r[c('Phone')]) === ph;
+      if (sameEmail || samePhone) return json_({ ok: false, error: 'duplicate', by: sameEmail ? 'email' : 'phone', status: st === 'Yes' ? 'approved' : 'pending' });
+    }
     sh.appendRow([
       new Date(),
       clean_(p.name, 100), clean_(p.gender, 30), clean_(p.email, 120), clean_(p.phone, 25),
@@ -532,10 +543,12 @@ function admin_(p) {
     }
     // Duplicate check: same email or same roll number in another entry
     const dups = [];
-    const em = norm_(r[col('Email')]), roll = norm_(r[col('Roll No')]);
+    const em = norm_(r[col('Email')]), roll = norm_(r[col('Roll No')]), ph = phoneKey_(r[col('Phone')]);
     for (let j = 1; j < values.length; j++) {
-      if (j === i || !values[j][col('Full Name')]) continue;
-      if ((em && norm_(values[j][col('Email')]) === em) || (roll && norm_(values[j][col('Roll No')]) === roll)) dups.push(String(values[j][col('Full Name')]));
+      const o2 = values[j];
+      if (j === i || !o2[col('Full Name')] || o2[col('Approved')] === 'Removed') continue;
+      if ((em && norm_(o2[col('Email')]) === em) || (roll && norm_(o2[col('Roll No')]) === roll) || (ph && phoneKey_(o2[col('Phone')]) === ph))
+        dups.push(String(o2[col('Full Name')]) + ' (' + (o2[col('Approved')] === 'Yes' ? 'approved' : o2[col('Approved')] === 'Spam' ? 'spam' : 'provisional') + ', ' + (o2[0] instanceof Date ? Utilities.formatDate(o2[0], 'Asia/Karachi', 'dd MMM') : '') + ')');
     }
     if (dups.length) o.dups = dups;
     rows.push(o);

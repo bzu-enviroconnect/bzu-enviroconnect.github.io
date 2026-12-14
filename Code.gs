@@ -38,14 +38,14 @@ function tab_(name) {
     t = ss.insertSheet(name);
     t.getRange(1, 1, 1, hd.length).setValues([hd]).setFontWeight('bold').setBackground('#2d2a86').setFontColor('#ffffff');
     t.setFrozenRows(1);
-    t.getRange(1, 1, t.getMaxRows(), hd.length).setNumberFormat('@');
+    try { t.getRange('A:' + columnLetter_(hd.length)).setNumberFormat('@'); } catch (e) {}   // keep ids, dates and phone numbers as text
   }
   return t;
 }
 function rowsOf_(name) {
   const v = tab_(name).getDataRange().getValues();
   const h = v.shift();
-  return v.map((r, i) => { const o = { _row: i + 2 }; h.forEach((k, j) => (o[k] = r[j] instanceof Date ? r[j] : String(r[j]))); return o; }).filter((o) => o.Timestamp !== '');
+  return v.map((r, i) => { const o = { _row: i + 2 }; h.forEach((k, j) => (o[k] = r[j] instanceof Date ? Utilities.formatDate(r[j], 'Asia/Karachi', 'yyyy-MM-dd') : String(r[j]))); return o; }).filter((o) => o.Timestamp !== '');
 }
 function setTabStatus_(name, id, status) {
   const t = tab_(name), v = t.getDataRange().getValues();

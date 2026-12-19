@@ -272,6 +272,7 @@
   .adm-meta{font-size:14px;color:var(--muted);display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px 16px;margin:8px 0 12px}
   .adm-meta b{color:var(--ink);font-weight:600}
   .adm-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .adm-edit{border-left-color:var(--navy)!important;background:#fff}
   .btn.grey{background:#6b7280} .btn.grey:hover{background:#4b5563}
   .badge{display:inline-block;font-size:12px;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle;background:#fff4dc;color:#8a5a00}
   .badge.st-Yes{background:#e3f4ec;color:#0c6446} .badge.st-Spam{background:#eee;color:#555}
@@ -4035,6 +4036,68 @@ loadNotices(); loadJobs(); loadMentors();
     });
   }
 
+  // Correct a registration in place (misspelled name, wrong session, ...)
+  const optionsOf = (id) => [...$(id).querySelectorAll("option")].map((o) => o.value).filter(Boolean);
+  const EDIT_FIELDS = [   // [sheet column, label, type or list of choices, max length, required]
+    ["Full Name", "Full name", "text", 100, true], ["Gender", "Gender", () => optionsOf("gender")],
+    ["Email", "Email", "email", 120, true], ["Phone", "WhatsApp number", "tel", 25, true],
+    ["City", "City", "text", 60, true], ["Country", "Country", () => optionsOf("country"), 0, true],
+    ["BS Session", "BS session", () => sessionsFor("BS")], ["MS/M.Phil. Session", "MS/M.Phil. session", () => sessionsFor("MS/MPhil")],
+    ["PhD Admission", "PhD admission", () => sessionsFor("PhD")], ["Roll No", "Roll number(s)", "text", 60],
+    ["Supervisor", "Research supervisor(s)", "text", 120], ["Job Title", "Job title / position", "text", 100],
+    ["Organisation", "Organisation", "text", 120], ["Sector", "Sector", () => optionsOf("sector"), 0, true],
+    ["LinkedIn", "LinkedIn profile", "url", 200], ["Message", "Message or suggestion", "area", 600]
+  ];
+  function editError(o) {
+    const m = { missing: (o.field || "A required field") + " cannot be empty.", email: "Please check the email address.", phone: "Please check the WhatsApp number (at least 10 digits).",
+      linkedin: "The LinkedIn link must start with https://", nodegree: "At least one degree session is needed.", chrono: (o.detail || "The sessions overlap") + ".",
+      duplicate: "This email or number already belongs to another entry: " + o.name + ".", stale: "This entry has changed since you opened the panel. Press Refresh and edit it again." };
+    return m[o.error] || "Could not save. Please try again.";
+  }
+  function editCard(r) {
+    const card = el("form", "adm-item adm-edit"); card.noValidate = true; card.dataset.id = r.id;
+    card.appendChild(el("h4", null, "Edit: " + r["Full Name"]));
+    card.appendChild(el("p", "hint", "Correct only what is wrong. The status stays as it is, and the old values are kept in the Edits tab of the Google Sheet."));
+    const row = el("div", "row"); row.style.marginTop = "12px";
+    const inputs = {};
+    EDIT_FIELDS.forEach(([key, label, type, max, req], n) => {
+      const val = r[key] || "", box = el("div", type === "area" ? "full" : null), lab = el("label", null, label + (req ? " *" : ""));
+      let i;
+      if (typeof type === "function") {
+        i = el("select"); i.add(new Option(req ? "Select" : "None", ""));
+        const opts = [...new Set(type())]; if (val && !opts.includes(val)) opts.unshift(val);
+        opts.forEach((o) => i.add(new Option(o, o)));
+      } else { i = el(type === "area" ? "textarea" : "input"); if (type !== "area") i.type = type; i.maxLength = max; }
+      i.value = val; i.id = "ed_" + r.id + "_" + n; lab.htmlFor = i.id; inputs[key] = { i, start: i.value };
+      box.appendChild(lab); box.appendChild(i); row.appendChild(box);
+    });
+    card.appendChild(row);
+    const act = el("div", "adm-actions"); act.style.marginTop = "14px";
+    const save = el("button", "btn small", "Save changes"), cancel = el("button", "btn small outline", "Cancel"), out = el("div", "msg");
+    save.type = "submit"; cancel.type = "button"; out.setAttribute("role", "status");
+    act.appendChild(save); act.appendChild(cancel); card.appendChild(act); card.appendChild(out);
+    const tell = (type, text) => { out.className = "msg " + type; out.textContent = text; };
+    cancel.addEventListener("click", () => { r._edit = false; renderAdmin(); });
+    card.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const ch = {};
+      EDIT_FIELDS.forEach(([key]) => { const f = inputs[key]; if (f.i.value !== f.start && f.i.value.trim() !== (r[key] || "")) ch[key] = { from: r[key] || "", to: f.i.value.trim() }; });
+      if (!Object.keys(ch).length) { tell("err", "Nothing has been changed."); return; }
+      const empty = EDIT_FIELDS.find(([key, , , , req]) => req && ch[key] && !ch[key].to);
+      if (empty) { tell("err", empty[1] + " cannot be empty."); return; }
+      save.disabled = cancel.disabled = true; tell("ok", "Saving…");
+      try {
+        const o = await adminCall({ action: "admin_edit", id: r.id, changes: JSON.stringify(ch) });
+        if (o.auth) { signedOut(authText(o.auth)); return; }
+        if (o.ok && !o.edited) { tell("err", "The Google Apps Script is still the old version, so nothing was saved. Update Code.gs and deploy a new version (see README)."); }
+        else if (!o.ok) tell("err", editError(o));
+        else { await loadAdmin(); loadDirectory(); return; }
+      } catch (err) { tell("err", "Could not confirm the save. Press Refresh to check before trying again."); }
+      save.disabled = cancel.disabled = false;
+    });
+    return card;
+  }
+
   function renderAdmin() {
     if (adminView === "msg") { renderMessages(); return; }
     if (adminView === "req") { renderRequests(); return; }
@@ -4056,6 +4119,7 @@ loadNotices(); loadJobs(); loadMentors();
     const list = $("admList"); list.innerHTML = "";
     if (!rows.length) { list.appendChild(el("div", "empty", adminTab === "No" ? "No registrations waiting for approval." : "Nothing here.")); return; }
     rows.forEach((r) => {
+      if (r._edit) { list.appendChild(editCard(r)); return; }
       const card = el("div", "adm-item st-" + r.Approved);
       if (r.hasPhoto) {
         const box = el("div", "adm-photo"); card.appendChild(box);
@@ -4099,6 +4163,9 @@ loadNotices(); loadJobs(); loadMentors();
       if (r.Approved !== "Yes") act.appendChild(mk("Approve (make public)", "", "Yes"));
       if (r.Approved !== "No") act.appendChild(mk(r.Approved === "Yes" ? "Remove from directory" : "Back to provisional", "outline", "No"));
       if (r.Approved !== "Spam") act.appendChild(mk("Mark as spam", "grey", "Spam"));
+      const eb = el("button", "btn small outline", "Edit details"); eb.type = "button";
+      eb.addEventListener("click", () => { r._edit = true; renderAdmin(); const f = document.querySelector('.adm-edit[data-id="' + CSS.escape(r.id) + '"] input'); if (f) f.focus(); });
+      act.appendChild(eb);
       if (r.Message && r.Approved === "Yes" && !r._featured) {
         const fb = el("button", "btn small outline", "Feature message publicly"); fb.type = "button";
         fb.addEventListener("click", async () => {

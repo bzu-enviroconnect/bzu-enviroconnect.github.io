@@ -74,6 +74,8 @@ New registrations are **not emailed**. Every registration arrives as **provision
 
 After 10 wrong password attempts the panel locks for 15 minutes.
 
+**Correcting an entry:** click **Edit details** on any registration (provisional or approved), correct the misspelled name, session, organisation or other detail, and click **Save changes**. The status does not change. Old and new values are kept in the **Edits** tab of the Sheet. Email, phone and session order are checked again. The graduate's own choices (consent, directory, photo, mentor listing) cannot be changed here.
+
 **In the Google Sheet (backup):** select row(s), then **Alumni Admin → Approve selected rows**.
 
 Other notes:

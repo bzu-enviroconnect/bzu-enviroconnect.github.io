@@ -28,7 +28,15 @@ const TABS = {
   Notices: ['Timestamp', 'Title', 'Category', 'Body', 'Link', 'Expires', 'Status'],
   Requests: ['Timestamp', 'Member ID', 'Name', 'Email', 'Type', 'Changes', 'Photo', 'Status'],
   Jobs: ['Timestamp', 'Member ID', 'Posted By', 'Email', 'Title', 'Organisation', 'Kind', 'Location', 'Details', 'How to Apply', 'Deadline', 'Status'],
-  MentorRequests: ['Timestamp', 'Student Name', 'Contact', 'Programme', 'Mentor ID', 'Mentor Name', 'Message', 'Status']
+  MentorRequests: ['Timestamp', 'Student Name', 'Contact', 'Programme', 'Mentor ID', 'Mentor Name', 'Message', 'Status'],
+  Edits: ['Timestamp', 'Member ID', 'Name', 'Field', 'Old Value', 'New Value']   // log of corrections made by the admin
+};
+// Registration fields the admin may correct on the website, with their maximum length.
+// Consent, directory, photo and mentor choices are left out on purpose: those belong to the graduate.
+const EDITABLE = {
+  'Full Name': 100, 'Gender': 30, 'Email': 120, 'Phone': 25, 'City': 60, 'Country': 60,
+  'BS Session': 30, 'MS/M.Phil. Session': 30, 'PhD Admission': 30, 'Roll No': 60, 'Supervisor': 120,
+  'Job Title': 100, 'Organisation': 120, 'Sector': 60, 'LinkedIn': 200, 'Message': 600
 };
 function tab_(name) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -438,6 +446,81 @@ function checkAdmin_(pw) {
   return 'bad';
 }
 
+/**
+ * Admin corrects a registration (e.g. a misspelled name). p.changes = {"Full Name": {"from": "...", "to": "..."}}.
+ * Every correction is logged in the Edits tab. Only called from admin_(), after the password check.
+ */
+function adminEdit_(p) {
+  let ch;
+  try { ch = JSON.parse(p.changes || '{}'); } catch (e) { return json_({ ok: false, error: 'bad' }); }
+  const fields = Object.keys(ch || {});
+  if (!fields.length) return json_({ ok: false, error: 'nochange' });
+  if (fields.some((f) => !Object.prototype.hasOwnProperty.call(EDITABLE, f) || !ch[f])) return json_({ ok: false, error: 'bad' });
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    const values = sh.getDataRange().getValues(), h = values[0], col = (n) => h.indexOf(n);
+    const i = values.findIndex((r, k) => k > 0 && tsId_(r[0]) + '|' + r[col('Email')] === p.id);
+    if (i < 0) return json_({ ok: false, error: 'stale' });
+    const r = values[i];
+    const text = (v) => v instanceof Date ? Utilities.formatDate(v, 'Asia/Karachi', 'dd MMM yyyy, HH:mm') : String(v);
+    if (fields.some((f) => text(r[col(f)]) !== String(ch[f].from))) return json_({ ok: false, error: 'stale' });
+
+    const to = {};
+    fields.forEach((f) => { to[f] = clean_(ch[f].to, EDITABLE[f]); });
+    const now = (f) => f in to ? to[f] : String(r[col(f)] || '');
+
+    for (const f of ['Full Name', 'Email', 'Phone', 'City', 'Country', 'Sector']) if (f in to && !to[f]) return json_({ ok: false, error: 'missing', field: f });
+    if ('Email' in to && !/^[^\s@,|]+@[^\s@,|]+\.[^\s@,|]+$/.test(to.Email)) return json_({ ok: false, error: 'email' });
+    if ('Phone' in to && !phoneKey_(to.Phone)) return json_({ ok: false, error: 'phone' });
+    if (to.LinkedIn && !/^https?:\/\//i.test(to.LinkedIn)) return json_({ ok: false, error: 'linkedin' });
+    const SESS = { 'BS Session': /^\d{4}-\d{2}$/, 'MS/M.Phil. Session': /^\d{4}-\d{2}$/, 'PhD Admission': /^Admitted \d{4}$/ };
+    const touched = Object.keys(SESS).filter((f) => f in to);
+    if (touched.some((f) => to[f] && !SESS[f].test(to[f]) && to[f] !== 'Other / not listed')) return json_({ ok: false, error: 'bad' });
+    if (touched.length) {
+      const s = Object.keys(SESS).map(now);
+      if (!s.some(String)) return json_({ ok: false, error: 'nodegree' });
+      const chrono = chronoError_(s[0], s[1], s[2]);
+      if (chrono) return json_({ ok: false, error: 'chrono', detail: chrono });
+    }
+    // A corrected email or phone must not belong to another entry
+    for (let k = 1; k < values.length; k++) {
+      const o = values[k];
+      if (k === i || !o[col('Full Name')] || o[col('Approved')] === 'Spam' || o[col('Approved')] === 'Removed') continue;
+      if (('Email' in to && norm_(o[col('Email')]) === norm_(to.Email)) || ('Phone' in to && phoneKey_(o[col('Phone')]) === phoneKey_(to.Phone)))
+        return json_({ ok: false, error: 'duplicate', name: String(o[col('Full Name')]) });
+    }
+
+    const mid = tsId_(r[0]), log = tab_('Edits');
+    fields.forEach((f) => {
+      log.appendRow([stamp_(), mid, clean_(now('Full Name'), 100), f, clean_(r[col(f)], 600), to[f]]);
+      sh.getRange(i + 1, col(f) + 1).setValue(to[f]);
+    });
+
+    // Name and email are copied into other tabs (e.g. "posted by" on a job): correct those copies too
+    const copy = (sheet, idName, from, name) => {
+      if (!(from in to)) return;
+      const v = sheet.getDataRange().getValues(), a = v[0].indexOf(idName), b = v[0].indexOf(name);
+      for (let k = 1; k < v.length; k++) if (String(v[k][a]) === mid) sheet.getRange(k + 1, b + 1).setValue(to[from]);
+    };
+    const ms = msgSheet_();
+    copy(ms, 'Member ID', 'Full Name', 'Name');          copy(ms, 'Member ID', 'Email', 'Email');
+    copy(tab_('Requests'), 'Member ID', 'Full Name', 'Name'); copy(tab_('Requests'), 'Member ID', 'Email', 'Email');
+    copy(tab_('Jobs'), 'Member ID', 'Full Name', 'Posted By'); copy(tab_('Jobs'), 'Member ID', 'Email', 'Email');
+    copy(tab_('MentorRequests'), 'Mentor ID', 'Full Name', 'Mentor Name');
+    if (to.Message) {   // registration message already featured in Voices
+      const v = ms.getDataRange().getValues();
+      for (let k = 1; k < v.length; k++)
+        if (String(v[k][1]) === mid && v[k][6] === 'Registration' && String(v[k][4]).trim() === String(r[col('Message')]).trim()) ms.getRange(k + 1, 5).setValue(to.Message);
+    }
+    return json_({ ok: true, edited: fields.length });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function admin_(p) {
   const auth = checkAdmin_(p.key);
   if (auth !== 'ok') return json_({ ok: false, auth: auth });
@@ -459,6 +542,8 @@ function admin_(p) {
     }
     return json_({ ok: false, error: 'Not found' });
   }
+
+  if (p.action === 'admin_edit') return adminEdit_(p);
 
   if (p.action === 'admin_set') {
     if (['Yes', 'No', 'Spam'].indexOf(p.status) < 0) return json_({ ok: false, error: 'Bad status' });
